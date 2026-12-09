@@ -9,6 +9,11 @@ import {
   statusBadgeClass,
   whatsappLink,
 } from '../utils/formatters'
+import {
+  aplicarMascaraCpf,
+  aplicarMascaraTelefone,
+  validarCliente,
+} from '../utils/validators'
 
 const props = defineProps({
   clientes: { type: Array, required: true },
@@ -25,6 +30,7 @@ const filtroSituacao = ref('TODAS')
 const clienteSelecionadoId = ref(props.clientes[0]?.id || null)
 const novaNota = ref('')
 const modalClienteAberto = ref(false)
+const erroCliente = ref('')
 
 const novoCliente = ref({
   nome: '',
@@ -94,6 +100,7 @@ function registrarAtendimento() {
 }
 
 function abrirModalCliente() {
+  erroCliente.value = ''
   novoCliente.value = {
     nome: '',
     cpf: '',
@@ -106,9 +113,27 @@ function abrirModalCliente() {
   modalClienteAberto.value = true
 }
 
+function aoDigitarCpf(event) {
+  novoCliente.value.cpf = aplicarMascaraCpf(event.target.value)
+}
+
+function aoDigitarTelefone(event) {
+  novoCliente.value.numero = aplicarMascaraTelefone(event.target.value)
+}
+
 function salvarCliente() {
-  if (!novoCliente.value.nome.trim() || !novoCliente.value.numero.trim()) return
-  emit('add-client', { ...novoCliente.value })
+  const erro = validarCliente(novoCliente.value, props.clientes)
+  if (erro) {
+    erroCliente.value = erro
+    return
+  }
+
+  emit('add-client', {
+    ...novoCliente.value,
+    nome: novoCliente.value.nome.trim(),
+    numero: novoCliente.value.numero.replace(/\D/g, ''),
+  })
+  erroCliente.value = ''
   modalClienteAberto.value = false
 }
 
@@ -275,6 +300,7 @@ function mensagemWhatsapp(cliente) {
         </div>
         <form @submit.prevent="salvarCliente">
           <div class="modal-body">
+            <p v-if="erroCliente" class="client-form-error" role="alert">{{ erroCliente }}</p>
             <div class="form-grid">
               <div class="form-field">
                 <label>Nome Completo *</label>
@@ -282,11 +308,24 @@ function mensagemWhatsapp(cliente) {
               </div>
               <div class="form-field">
                 <label>CPF</label>
-                <input v-model="novoCliente.cpf" class="input" maxlength="14" placeholder="000.000.000-00" />
+                <input
+                  :value="novoCliente.cpf"
+                  @input="aoDigitarCpf"
+                  class="input"
+                  maxlength="14"
+                  placeholder="000.000.000-00"
+                />
               </div>
               <div class="form-field">
-                <label>Telefone / WhatsApp (somente dígitos) *</label>
-                <input v-model="novoCliente.numero" class="input" maxlength="11" placeholder="11999998888" required />
+                <label>Telefone / WhatsApp *</label>
+                <input
+                  :value="novoCliente.numero"
+                  @input="aoDigitarTelefone"
+                  class="input"
+                  maxlength="15"
+                  placeholder="(11) 99999-8888"
+                  required
+                />
               </div>
               <div class="form-field">
                 <label>E-mail</label>
@@ -321,6 +360,16 @@ function mensagemWhatsapp(cliente) {
 </template>
 
 <style scoped>
+.client-form-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 .clients-layout {
   display: grid;
   grid-template-columns: 340px 1fr;

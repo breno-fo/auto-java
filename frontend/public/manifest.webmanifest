@@ -1,0 +1,17 @@
+{
+  "name": "Auto Java — Gestão de Concessionária",
+  "short_name": "Auto Java",
+  "description": "Sistema interno de gestão de estoque, clientes e vendas para concessionárias.",
+  "start_url": "/login",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#090e1a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

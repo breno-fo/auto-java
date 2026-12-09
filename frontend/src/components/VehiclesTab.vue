@@ -6,26 +6,31 @@ import {
   formatKm,
   statusBadgeClass,
 } from '../utils/formatters'
+import { validarVeiculo } from '../utils/validators'
 
 const props = defineProps({
   veiculos: { type: Array, required: true },
 })
 
-const emit = defineEmits(['add-vehicle', 'update-vehicle'])
+const emit = defineEmits(['add-vehicle', 'update-vehicle', 'delete-vehicle'])
 
 const modoVisao = ref('AGRUPADA') // 'AGRUPADA' | 'UNITARIA'
 const busca = ref('')
+const filtroCategoria = ref('TODAS')
 const filtroStatus = ref('TODOS')
 const filtroCondicao = ref('TODAS')
 const mostrarInativos = ref(false)
 const gruposExpandidos = ref({})
 
-// Modais
+// Modais e erros de validação
 const modalCadastroAberto = ref(false)
 const veiculoEmEdicao = ref(null)
+const veiculoParaExcluir = ref(null)
+const erroFormulario = ref('')
 
 const novoVeiculo = ref({
   modelo: '',
+  categoria: 'CARRO',
   ano: 2024,
   numero_de_serie: '',
   potencia: '',
@@ -39,7 +44,9 @@ const novoVeiculo = ref({
 const veiculosFiltrados = computed(() => {
   const termo = busca.value.trim().toLowerCase()
   return props.veiculos.filter((v) => {
+    const cat = String(v.categoria || 'CARRO').toUpperCase()
     if (!mostrarInativos.value && v.is_actived !== 's') return false
+    if (filtroCategoria.value !== 'TODAS' && cat !== filtroCategoria.value) return false
     if (filtroStatus.value !== 'TODOS' && v.status !== filtroStatus.value) return false
     if (filtroCondicao.value !== 'TODAS' && v.condicao !== filtroCondicao.value) return false
     if (termo) {
@@ -86,8 +93,10 @@ function toggleGrupo(chave) {
 }
 
 function abrirCadastro() {
+  erroFormulario.value = ''
   novoVeiculo.value = {
     modelo: '',
+    categoria: 'CARRO',
     ano: 2024,
     numero_de_serie: '',
     potencia: '',
@@ -101,30 +110,61 @@ function abrirCadastro() {
 }
 
 function salvarNovoVeiculo() {
-  if (!novoVeiculo.value.modelo.trim() || !novoVeiculo.value.numero_de_serie.trim()) return
+  const erro = validarVeiculo(novoVeiculo.value, props.veiculos)
+  if (erro) {
+    erroFormulario.value = erro
+    return
+  }
+
   emit('add-vehicle', {
     ...novoVeiculo.value,
+    modelo: novoVeiculo.value.modelo.trim(),
     ano: Number(novoVeiculo.value.ano),
-    valor: Number(novoVeiculo.value.valor || 0),
+    valor: Number(novoVeiculo.value.valor),
     km: Number(novoVeiculo.value.km || 0),
     numero_de_serie: novoVeiculo.value.numero_de_serie.toUpperCase().trim(),
   })
+  erroFormulario.value = ''
   modalCadastroAberto.value = false
 }
 
 function abrirEdicao(veiculo) {
+  erroFormulario.value = ''
   veiculoEmEdicao.value = { ...veiculo }
 }
 
 function salvarEdicao() {
   if (!veiculoEmEdicao.value) return
+  const erro = validarVeiculo(
+    veiculoEmEdicao.value,
+    props.veiculos,
+    veiculoEmEdicao.value.id
+  )
+  if (erro) {
+    erroFormulario.value = erro
+    return
+  }
+
   emit('update-vehicle', {
     ...veiculoEmEdicao.value,
+    modelo: veiculoEmEdicao.value.modelo.trim(),
     ano: Number(veiculoEmEdicao.value.ano),
     valor: Number(veiculoEmEdicao.value.valor),
     km: Number(veiculoEmEdicao.value.km),
   })
+  erroFormulario.value = ''
   veiculoEmEdicao.value = null
+}
+
+function abrirExclusao(veiculo) {
+  if (veiculo.status === 'VENDIDO') return
+  veiculoParaExcluir.value = veiculo
+}
+
+function confirmarExclusao() {
+  if (!veiculoParaExcluir.value) return
+  emit('delete-vehicle', veiculoParaExcluir.value.id)
+  veiculoParaExcluir.value = null
 }
 
 function alternarAtivo(veiculo) {
@@ -169,6 +209,13 @@ function alternarAtivo(veiculo) {
           class="input search-input"
           placeholder="Buscar por modelo, ano ou nº de série (chassi)..."
         />
+
+        <select v-model="filtroCategoria" class="select filter-select">
+          <option value="TODAS">Todas as categorias</option>
+          <option value="CARRO">Carro</option>
+          <option value="MOTO">Moto</option>
+          <option value="UTILITARIO">Utilitário</option>
+        </select>
 
         <select v-model="filtroStatus" class="select filter-select">
           <option value="TODOS">Todos os status</option>
@@ -257,8 +304,16 @@ function alternarAtivo(veiculo) {
                   <button class="btn btn-secondary btn-sm" @click="abrirEdicao(u)">
                     Editar
                   </button>
-                  <button class="btn btn-danger-outline btn-sm" @click="alternarAtivo(u)">
+                  <button class="btn btn-secondary btn-sm" @click="alternarAtivo(u)">
                     {{ u.is_actived === 's' ? 'Inativar' : 'Reativar' }}
+                  </button>
+                  <button
+                    class="btn btn-danger-outline btn-sm"
+                    :disabled="u.status === 'VENDIDO'"
+                    :title="u.status === 'VENDIDO' ? 'Veículos vendidos não podem ser excluídos' : 'Excluir veículo permanentemente'"
+                    @click="abrirExclusao(u)"
+                  >
+                    Excluir
                   </button>
                 </td>
               </tr>
@@ -302,8 +357,16 @@ function alternarAtivo(veiculo) {
             </td>
             <td class="actions-cell">
               <button class="btn btn-secondary btn-sm" @click="abrirEdicao(v)">Editar</button>
-              <button class="btn btn-danger-outline btn-sm" @click="alternarAtivo(v)">
+              <button class="btn btn-secondary btn-sm" @click="alternarAtivo(v)">
                 {{ v.is_actived === 's' ? 'Inativar' : 'Reativar' }}
+              </button>
+              <button
+                class="btn btn-danger-outline btn-sm"
+                :disabled="v.status === 'VENDIDO'"
+                :title="v.status === 'VENDIDO' ? 'Veículos vendidos não podem ser excluídos' : 'Excluir veículo permanentemente'"
+                @click="abrirExclusao(v)"
+              >
+                Excluir
               </button>
             </td>
           </tr>
@@ -320,10 +383,25 @@ function alternarAtivo(veiculo) {
         </div>
         <form @submit.prevent="salvarNovoVeiculo">
           <div class="modal-body">
+            <p v-if="erroFormulario" class="form-error" role="alert">{{ erroFormulario }}</p>
             <div class="form-grid">
               <div class="form-field">
+                <label>Tipo / Categoria *</label>
+                <select v-model="novoVeiculo.categoria" class="select" required>
+                  <option value="CARRO">Carro</option>
+                  <option value="MOTO">Moto</option>
+                  <option value="UTILITARIO">Utilitário</option>
+                </select>
+              </div>
+              <div class="form-field">
                 <label>Modelo *</label>
-                <input v-model="novoVeiculo.modelo" class="input" maxlength="35" placeholder="Ex: VW Gol 1.0" required />
+                <input
+                  v-model="novoVeiculo.modelo"
+                  class="input"
+                  maxlength="50"
+                  :placeholder="novoVeiculo.categoria === 'MOTO' ? 'Ex: Honda CB 500F' : 'Ex: VW Gol 1.0'"
+                  required
+                />
               </div>
               <div class="form-field">
                 <label>Ano *</label>
@@ -334,8 +412,13 @@ function alternarAtivo(veiculo) {
                 <input v-model="novoVeiculo.numero_de_serie" class="input mono" maxlength="17" placeholder="9BWAA05W88P..." required />
               </div>
               <div class="form-field">
-                <label>Potência</label>
-                <input v-model="novoVeiculo.potencia" class="input" maxlength="40" placeholder="Ex: 76 cv (1.0 Flex)" />
+                <label>{{ novoVeiculo.categoria === 'MOTO' ? 'Cilindrada / Potência' : 'Potência / Motor' }}</label>
+                <input
+                  v-model="novoVeiculo.potencia"
+                  class="input"
+                  maxlength="40"
+                  :placeholder="novoVeiculo.categoria === 'MOTO' ? 'Ex: 500 cc (50 cv)' : 'Ex: 76 cv (1.0 Flex)'"
+                />
               </div>
               <div class="form-field">
                 <label>Valor (R$) *</label>
@@ -378,10 +461,19 @@ function alternarAtivo(veiculo) {
         </div>
         <form @submit.prevent="salvarEdicao">
           <div class="modal-body">
+            <p v-if="erroFormulario" class="form-error" role="alert">{{ erroFormulario }}</p>
             <div class="form-grid">
               <div class="form-field">
+                <label>Tipo / Categoria</label>
+                <select v-model="veiculoEmEdicao.categoria" class="select">
+                  <option value="CARRO">Carro</option>
+                  <option value="MOTO">Moto</option>
+                  <option value="UTILITARIO">Utilitário</option>
+                </select>
+              </div>
+              <div class="form-field">
                 <label>Modelo</label>
-                <input v-model="veiculoEmEdicao.modelo" class="input" maxlength="35" required />
+                <input v-model="veiculoEmEdicao.modelo" class="input" maxlength="50" required />
               </div>
               <div class="form-field">
                 <label>Ano</label>
@@ -419,10 +511,92 @@ function alternarAtivo(veiculo) {
         </form>
       </div>
     </div>
+
+    <!-- Modal: Confirmar Exclusão Irreversível -->
+    <div v-if="veiculoParaExcluir" class="modal-backdrop" @click.self="veiculoParaExcluir = null">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Confirmar Exclusão de Veículo</h3>
+          <button class="btn btn-secondary btn-sm" @click="veiculoParaExcluir = null">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="danger-box" role="alert">
+            <strong>Atenção: esta ação é irreversível!</strong>
+            <p>
+              Ao confirmar, o veículo será removido permanentemente do banco de dados
+              e não poderá ser recuperado.
+            </p>
+          </div>
+
+          <div class="delete-summary">
+            <p><strong>Modelo:</strong> {{ veiculoParaExcluir.modelo }} ({{ veiculoParaExcluir.ano }})</p>
+            <p><strong>Chassi:</strong> <span class="mono">{{ veiculoParaExcluir.numero_de_serie }}</span></p>
+            <p><strong>Valor:</strong> {{ formatCurrency(veiculoParaExcluir.valor) }}</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" @click="veiculoParaExcluir = null">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-danger" @click="confirmarExclusao">
+            Sim, excluir permanentemente
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.form-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.danger-box {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.delete-summary {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  background: #991b1b;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .vehicles-tab {
   display: flex;
   flex-direction: column;

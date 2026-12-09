@@ -1,0 +1,7 @@
+{
+  "java.project.sourcePaths": [
+    "Source/backend/src",
+    "Source/Login"
+  ],
+  "java.project.outputPath": "Source/backend/out"
+}

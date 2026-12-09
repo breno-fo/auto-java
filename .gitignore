@@ -1,12 +1,22 @@
 # JDK local dentro do projeto
 **/oracleJdk-*/
 *.class
+Source/backend/out/
+Source/backend/lib/*.jar
 
 # Frontend Node/Vite
 frontend/node_modules/
 frontend/dist/
 node_modules/
 dist/
+
+# Variáveis de ambiente locais (nunca subir segredos no Git)
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
 
 # Logs e arquivos temporários
 *.log

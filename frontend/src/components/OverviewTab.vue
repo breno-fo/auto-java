@@ -72,6 +72,31 @@ const ultimasVendas = computed(() => {
 const clientesRecentes = computed(() =>
   props.clientes.filter((c) => c.situacao === 'INTERESSADO' || c.situacao === 'EM_ATENDIMENTO')
 )
+
+// Gráfico de desempenho por vendedor (barras proporcionais ao maior volume)
+const desempenhoVendedores = computed(() => {
+  const mapa = new Map()
+  for (const venda of props.vendas) {
+    const func = props.funcionarios.find((f) => f.id === venda.funcionarios_id)
+    const nome = func ? func.nome : `Funcionário #${venda.funcionarios_id}`
+    const atual = mapa.get(venda.funcionarios_id) || {
+      id: venda.funcionarios_id,
+      nome,
+      quantidade: 0,
+      volume: 0,
+    }
+    atual.quantidade += 1
+    atual.volume += Number(venda.valor_total)
+    mapa.set(venda.funcionarios_id, atual)
+  }
+
+  const lista = Array.from(mapa.values()).sort((a, b) => b.volume - a.volume)
+  const maior = lista[0]?.volume || 1
+  return lista.map((item) => ({
+    ...item,
+    percentual: Math.max(12, Math.round((item.volume / maior) * 100)),
+  }))
+})
 </script>
 
 <template>
@@ -100,6 +125,30 @@ const clientesRecentes = computed(() =>
         <span class="kpi-label">Clientes em Negociação</span>
         <strong class="kpi-value text-primary">{{ clientesRecentes.length }}</strong>
         <span class="kpi-sub">Base total: {{ clientes.length }} clientes</span>
+      </div>
+    </section>
+
+    <!-- Gráfico de Desempenho da Equipe -->
+    <section v-if="desempenhoVendedores.length > 0" class="card chart-card">
+      <div class="chart-header">
+        <div>
+          <h3>Desempenho de Vendas por Vendedor</h3>
+          <p>Volume total negociado por integrante da equipe</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" @click="emit('navigate', 'vendas')">
+          Ver relatório completo
+        </button>
+      </div>
+      <div class="chart-bars">
+        <div v-for="item in desempenhoVendedores" :key="item.id" class="chart-row">
+          <div class="chart-row-top">
+            <strong>{{ item.nome }}</strong>
+            <span>{{ item.quantidade }} venda(s) · <strong>{{ formatCurrency(item.volume) }}</strong></span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" :style="{ width: `${item.percentual}%` }"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -214,6 +263,71 @@ const clientesRecentes = computed(() =>
 </template>
 
 <style scoped>
+.chart-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.chart-header h3 {
+  font-size: 1rem;
+}
+
+.chart-header p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.chart-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chart-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chart-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+  gap: 8px;
+}
+
+.chart-row-top span {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary-gradient);
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.45);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .overview {
   display: flex;
   flex-direction: column;

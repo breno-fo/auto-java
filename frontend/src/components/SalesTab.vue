@@ -5,6 +5,10 @@ import {
   formatDate,
   formatEnumLabel,
 } from '../utils/formatters'
+import { exportarParaCsv } from '../utils/exportCsv'
+import { useToastStore } from '../stores/toastStore'
+
+const toast = useToastStore()
 
 const props = defineProps({
   vendas: { type: Array, required: true },
@@ -110,6 +114,33 @@ function salvarVenda() {
   })
   modalVendaAberto.value = false
 }
+
+function exportarRelatorioCsv() {
+  const colunas = [
+    { key: 'id', label: 'ID' },
+    { key: 'data', label: 'Data' },
+    { key: 'veiculo', label: 'Veículo' },
+    { key: 'chassi', label: 'Chassi' },
+    { key: 'cliente', label: 'Cliente' },
+    { key: 'vendedor', label: 'Vendedor' },
+    { key: 'pagamento', label: 'Forma de Pagamento' },
+    { key: 'valor', label: 'Valor Total' },
+  ]
+
+  const linhas = vendasEnriquecidas.value.map((v) => ({
+    id: v.id,
+    data: formatDate(v.dt_venda),
+    veiculo: v.veiculoModelo,
+    chassi: v.veiculoChassi,
+    cliente: v.clienteNome,
+    vendedor: v.vendedorNome,
+    pagamento: formatEnumLabel(v.forma_pagamento),
+    valor: formatCurrency(v.valor_total),
+  }))
+
+  exportarParaCsv(`vendas-autojava-${new Date().toISOString().slice(0, 10)}.csv`, colunas, linhas)
+  toast.sucesso('Relatório CSV exportado com sucesso!')
+}
 </script>
 
 <template>
@@ -129,6 +160,14 @@ function salvarVenda() {
             {{ f.nome }} ({{ formatEnumLabel(f.funcao) }})
           </option>
         </select>
+
+        <button
+          class="btn btn-secondary"
+          @click="exportarRelatorioCsv"
+          :disabled="vendasEnriquecidas.length === 0"
+        >
+          Exportar CSV
+        </button>
 
         <button class="btn btn-primary" @click="abrirModalVenda" :disabled="veiculosVendaveis.length === 0">
           + Registrar Venda

@@ -48,15 +48,18 @@ export function whatsappLink(phone, message = '') {
 }
 
 export function statusBadgeClass(status) {
-  switch (status) {
+  switch (String(status || '').toUpperCase()) {
     case 'DISPONIVEL':
     case 'COMPROU':
+    case 'CLIENTE_COMPROU':
       return 'badge-success'
     case 'RESERVADO':
     case 'EM_ATENDIMENTO':
+    case 'CLIENTE_RESERVA':
       return 'badge-warning'
     case 'VENDIDO':
     case 'INTERESSADO':
+    case 'CLIENTE_NOVO':
       return 'badge-info'
     case 'INATIVO':
       return 'badge-neutral'
@@ -66,23 +69,33 @@ export function statusBadgeClass(status) {
 }
 
 export function formatEnumLabel(value) {
+  const key = String(value || '').toUpperCase()
   const map = {
     DISPONIVEL: 'Disponível',
     RESERVADO: 'Reservado',
     VENDIDO: 'Vendido',
     NOVO: '0 km',
     SEMINOVO: 'Seminovo',
+    USADO: 'Usado',
+    CARRO: 'Carro',
+    MOTO: 'Moto',
+    UTILITARIO: 'Utilitário',
     GERENTE: 'Gerente',
     VENDEDOR: 'Vendedor',
     COMPROU: 'Comprou',
+    CLIENTE_COMPROU: 'Comprou',
     EM_ATENDIMENTO: 'Em atendimento',
+    CLIENTE_RESERVA: 'Em atendimento',
     INTERESSADO: 'Interessado',
+    CLIENTE_NOVO: 'Interessado',
     INATIVO: 'Inativo',
     PIX: 'PIX',
     FINANCIAMENTO: 'Financiamento',
     CONSORCIO: 'Consórcio',
     A_VISTA: 'À vista',
+    DINHEIRO: 'Dinheiro',
     CARTAO: 'Cartão',
+    CARTAO_CREDITO: 'Cartão de Crédito',
   }
-  return map[value] || value
+  return map[key] || value
 }

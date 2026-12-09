@@ -5,6 +5,7 @@ export const initialFuncionarios = [
   {
     id: 1,
     nome: 'Carlos Eduardo Mendes',
+    usuario: 'gerente',
     email: 'gerente@autojava.com.br',
     funcao: 'GERENTE',
     is_actived: 's',
@@ -14,6 +15,7 @@ export const initialFuncionarios = [
   {
     id: 2,
     nome: 'Rafael Souza',
+    usuario: 'vendedor',
     email: 'rafael.vendedor@autojava.com.br',
     funcao: 'VENDEDOR',
     is_actived: 's',
@@ -23,6 +25,7 @@ export const initialFuncionarios = [
   {
     id: 3,
     nome: 'Mariana Costa',
+    usuario: 'mariana',
     email: 'mariana.vendedora@autojava.com.br',
     funcao: 'VENDEDOR',
     is_actived: 's',
@@ -32,6 +35,7 @@ export const initialFuncionarios = [
   {
     id: 4,
     nome: 'Thiago Oliveira',
+    usuario: 'thiago',
     email: 'thiago.ex@autojava.com.br',
     funcao: 'VENDEDOR',
     is_actived: 'n',

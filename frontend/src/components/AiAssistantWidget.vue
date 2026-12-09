@@ -183,7 +183,7 @@ function enviar(textoDireto = '') {
 }
 
 .msg-ia {
-  background: #ffffff;
+  background: var(--surface-muted);
   border: 1px solid var(--border);
   align-self: flex-start;
 }
