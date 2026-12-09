@@ -1,0 +1,14 @@
+# JDK local dentro do projeto
+**/oracleJdk-*/
+*.class
+
+# Frontend Node/Vite
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+
+# Logs e arquivos temporários
+*.log
+.DS_Store
+Thumbs.db
