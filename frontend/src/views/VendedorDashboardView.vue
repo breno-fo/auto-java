@@ -5,6 +5,7 @@ import { useDealershipStore } from '../stores/dealershipStore'
 import { computed, onMounted, ref } from 'vue'
 import { formatCurrency, formatKm, formatEnumLabel, statusBadgeClass } from '../utils/formatters'
 import ClientsTab from '../components/ClientsTab.vue'
+import AiAssistantWidget from '../components/AiAssistantWidget.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -245,6 +246,8 @@ function confirmarReserva() {
         </form>
       </div>
     </div>
+
+    <AiAssistantWidget modo="vendedor" :veiculos="store.veiculos" />
   </div>
 </template>
 

@@ -10,8 +10,9 @@ frontend/dist/
 node_modules/
 dist/
 
-# Variáveis de ambiente locais (nunca subir segredos no Git)
+# Variáveis de ambiente locais (nunca subir segredos/API keys no Git)
 .env
+**/.env
 .env.local
 .env.*.local
 frontend/.env

@@ -181,6 +181,7 @@ function aoAdicionarAtendimento({ cliente_id, nota }) {
     </div>
 
     <AiAssistantWidget
+      modo="gerente"
       :veiculos="store.veiculos"
       :vendas="store.vendas"
       :clientes="store.clientes"

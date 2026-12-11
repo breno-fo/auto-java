@@ -5,6 +5,9 @@ import autojava.model.Funcionario;
 import autojava.model.Veiculo;
 import autojava.security.TokenService;
 import autojava.security.TokenService.TokenPayload;
+import autojava.service.GeminiService;
+import autojava.service.GeminiService.AiResult;
+import autojava.service.GeminiService.ManagerialSummary;
 import autojava.util.JsonUtil;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -38,6 +41,8 @@ public class ApiServer {
         HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
 
         server.createContext("/api/health", ApiServer::handleHealth);
+        server.createContext("/api/public/veiculos", ApiServer::handlePublicVeiculos);
+        server.createContext("/api/ai/chat", ApiServer::handleAiChat);
         server.createContext("/api/auth/login", ApiServer::handleLogin);
         server.createContext("/api/veiculos", ApiServer::handleVeiculos);
         server.createContext("/api/clientes", ApiServer::handleClientes);
@@ -54,6 +59,91 @@ public class ApiServer {
     private static void handleHealth(HttpExchange ex) throws IOException {
         if (handleCorsPreflight(ex)) return;
         sendJson(ex, 200, "{\"status\":\"ok\",\"service\":\"auto-java-api\"}");
+    }
+
+    private static void handlePublicVeiculos(HttpExchange ex) throws IOException {
+        if (handleCorsPreflight(ex)) return;
+        if (!"GET".equalsIgnoreCase(ex.getRequestMethod())) {
+            sendJson(ex, 405, JsonUtil.error("Método não permitido."));
+            return;
+        }
+        try {
+            List<Veiculo> lista = dao.listarVeiculos();
+            StringBuilder sb = new StringBuilder("[");
+            int count = 0;
+            for (Veiculo v : lista) {
+                if (!v.isAtivo() || !"disponivel".equalsIgnoreCase(v.getStatus())) continue;
+                if (count++ > 0) sb.append(",");
+                // Vitrine pública: omite numero_de_serie (chassi) por privacidade/segurança
+                sb.append("{")
+                        .append("\"id\":").append(v.getId()).append(",")
+                        .append("\"marca\":").append(JsonUtil.quote(v.getMarca())).append(",")
+                        .append("\"modelo\":").append(JsonUtil.quote(v.getModelo())).append(",")
+                        .append("\"categoria\":").append(JsonUtil.quote(v.getCategoria())).append(",")
+                        .append("\"ano\":").append(v.getAno()).append(",")
+                        .append("\"potencia\":").append(JsonUtil.quote(v.getPotencia())).append(",")
+                        .append("\"valor\":").append(v.getValor()).append(",")
+                        .append("\"km\":").append(v.getKm()).append(",")
+                        .append("\"status\":").append(JsonUtil.quote(v.getStatus())).append(",")
+                        .append("\"condicao\":").append(JsonUtil.quote(v.getCondicao())).append(",")
+                        .append("\"taxa_documentacao\":").append(v.calcularTaxaDocumentacao()).append(",")
+                        .append("\"is_actived\":\"s\"")
+                        .append("}");
+            }
+            sb.append("]");
+            sendJson(ex, 200, sb.toString());
+        } catch (SQLException e) {
+            sendJson(ex, 500, JsonUtil.error("Erro ao consultar vitrine de veículos."));
+        }
+    }
+
+    private static void handleAiChat(HttpExchange ex) throws IOException {
+        if (handleCorsPreflight(ex)) return;
+        if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            sendJson(ex, 405, JsonUtil.error("Método não permitido."));
+            return;
+        }
+        Map<String, String> body = JsonUtil.parseFlatObject(readBody(ex));
+        String pergunta = body.getOrDefault("mensagem", "").trim();
+        if (pergunta.isEmpty() || pergunta.length() > 600) {
+            sendJson(ex, 400, JsonUtil.error("Envie uma pergunta válida (até 600 caracteres)."));
+            return;
+        }
+
+        String perfil = "cliente";
+        String authHeader = ex.getRequestHeaders().getFirst("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            TokenPayload payload = TokenService.verifyToken(authHeader.substring(7).trim());
+            if (payload != null && ("gerente".equals(payload.funcao()) || "vendedor".equals(payload.funcao()))) {
+                perfil = payload.funcao();
+            }
+        }
+
+        try {
+            ManagerialSummary resumo = null;
+            if ("gerente".equals(perfil)) {
+                List<Map<String, String>> vendas = dao.listarVendas();
+                double volume = vendas.stream()
+                        .mapToDouble(v -> Double.parseDouble(v.getOrDefault("valor_total", "0")))
+                        .sum();
+                List<String> equipeAtiva = dao.listarFuncionarios().stream()
+                        .filter(Funcionario::isAtivo)
+                        .map(f -> f.getNome() + " (" + f.getFuncao() + ")")
+                        .toList();
+                resumo = new ManagerialSummary(vendas.size(), volume, dao.listarClientes().size(), equipeAtiva);
+            }
+
+            AiResult res = GeminiService.responder(pergunta, perfil, dao.listarVeiculos(), resumo);
+            String json = "{"
+                    + "\"perfil\":" + JsonUtil.quote(perfil) + ","
+                    + "\"resposta\":" + JsonUtil.quote(res.resposta()) + ","
+                    + "\"origem\":" + JsonUtil.quote(res.origem()) + ","
+                    + "\"modelo\":" + JsonUtil.quote(res.modelo())
+                    + "}";
+            sendJson(ex, 200, json);
+        } catch (SQLException e) {
+            sendJson(ex, 500, JsonUtil.error("Erro ao consultar estoque para o assistente IA."));
+        }
     }
 
     private static void handleLogin(HttpExchange ex) throws IOException {

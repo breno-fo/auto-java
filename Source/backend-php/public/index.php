@@ -4,10 +4,28 @@ declare(strict_types=1);
 // Carrega o Autoloader PSR-4 para que qualquer classe em src/ seja encontrada automaticamente
 require_once __DIR__ . '/../src/Autoloader.php';
 
+// Carrega variáveis locais do arquivo .env (ignorado pelo Git) se existir
+$envFile = __DIR__ . '/../.env';
+if (is_file($envFile)) {
+    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
+            continue;
+        }
+        [$k, $v] = explode('=', $line, 2);
+        $k = trim($k);
+        $v = trim($v, " \t\n\r\0\x0B\"'");
+        if ($k !== '' && getenv($k) === false) {
+            putenv("{$k}={$v}");
+        }
+    }
+}
+
 use AutoJava\Dao\AutoJavaDao;
 use AutoJava\Model\Funcionario;
 use AutoJava\Model\Veiculo;
 use AutoJava\Security\TokenService;
+use AutoJava\Service\GeminiService;
 
 /**
  * Front Controller (porta de entrada única) da API REST
@@ -100,6 +118,65 @@ try {
     // [PÚBLICA] GET /api/health — verifica se o servidor PHP está no ar
     if ($path === '/api/health' && $method === 'GET') {
         sendJson(200, ['status' => 'ok', 'service' => 'auto-java-api-php']);
+    }
+
+    // [PÚBLICA] GET /api/public/veiculos — Vitrine pública para clientes (sem chassi e somente disponíveis)
+    if ($path === '/api/public/veiculos' && $method === 'GET') {
+        $disponiveis = [];
+        foreach ($dao->listarVeiculos() as $v) {
+            $arr = $v->toArray();
+            if ($arr['is_actived'] === 's' && $arr['status'] === 'disponivel') {
+                // Segurança/Privacidade: remove o chassi completo da vitrine pública
+                unset($arr['numero_de_serie']);
+                $disponiveis[] = $arr;
+            }
+        }
+        sendJson(200, $disponiveis);
+    }
+
+    // [PÚBLICA OU AUTENTICADA] POST /api/ai/chat — Chatbot Google AI Studio (Gemini)
+    // Identifica automaticamente se é Gerente, Vendedor (via JWT) ou Cliente (vitrine pública)
+    if ($path === '/api/ai/chat' && $method === 'POST') {
+        $body = readJsonBody();
+        $pergunta = trim((string) ($body['mensagem'] ?? ''));
+        if ($pergunta === '' || mb_strlen($pergunta) > 600) {
+            sendJson(400, ['erro' => 'Envie uma pergunta válida (até 600 caracteres).']);
+        }
+
+        // Detecta perfil de forma segura: nunca confia no cargo enviado pelo body, apenas no JWT
+        $perfil = 'cliente';
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        if (str_starts_with($authHeader, 'Bearer ')) {
+            $claims = TokenService::verifyToken(trim(substr($authHeader, 7)));
+            if ($claims !== null && in_array($claims['funcao'], ['gerente', 'vendedor'], true)) {
+                $perfil = $claims['funcao'];
+            }
+        }
+
+        $resumoGerencial = [];
+        if ($perfil === 'gerente') {
+            $vendas = $dao->listarVendas();
+            $volume = array_reduce($vendas, static fn(float $acc, array $v): float => $acc + (float) ($v['valor_total'] ?? 0), 0.0);
+            $equipeAtiva = array_values(array_filter($dao->listarFuncionarios(), static fn(Funcionario $f): bool => $f->isAtivo()));
+            $resumoGerencial = [
+                'total_vendas'   => count($vendas),
+                'volume_vendas'  => $volume,
+                'total_clientes' => count($dao->listarClientes()),
+                'total_equipe'   => count($equipeAtiva),
+                'equipe_nomes'   => array_map(
+                    static fn(Funcionario $f): string => $f->getNome() . ' (' . $f->getFuncao() . ')',
+                    $equipeAtiva
+                ),
+            ];
+        }
+
+        $resultado = GeminiService::responder($pergunta, $perfil, $dao->listarVeiculos(), $resumoGerencial);
+        sendJson(200, [
+            'perfil'   => $perfil,
+            'resposta' => $resultado['resposta'],
+            'origem'   => $resultado['origem'],
+            'modelo'   => $resultado['modelo'] ?? null,
+        ]);
     }
 
     // [PÚBLICA] POST /api/auth/login — autentica e devolve { token, usuario }

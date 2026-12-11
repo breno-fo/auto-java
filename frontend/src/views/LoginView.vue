@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
+import { IS_MOCK_MODE } from '../services/api'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -40,7 +41,8 @@ async function entrar() {
         </div>
       </div>
 
-      <div class="demo-banner">
+      <!-- Exibido apenas em modo mock (sem backend real) por segurança -->
+      <div v-if="IS_MOCK_MODE" class="demo-banner">
         <strong>Contas de teste (alinhadas ao MySQL):</strong>
         <span>O sistema identifica automaticamente se você é Gerente ou Vendedor.</span>
         <div class="demo-pills">
@@ -101,6 +103,13 @@ async function entrar() {
 
       <div class="login-footer">
         <span>Acesso restrito a funcionários autorizados da concessionária</span>
+        <button
+          type="button"
+          class="btn-link-vitrine"
+          @click="router.push({ name: 'vitrine' })"
+        >
+          Ver Vitrine Pública (Clientes) →
+        </button>
       </div>
     </div>
   </div>
@@ -248,5 +257,21 @@ async function entrar() {
   color: var(--text-muted);
   border-top: 1px solid var(--border);
   padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-link-vitrine {
+  background: transparent;
+  border: none;
+  color: #60a5fa;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.btn-link-vitrine:hover {
+  text-decoration: underline;
 }
 </style>

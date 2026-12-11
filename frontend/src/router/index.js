@@ -2,13 +2,19 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
 
 import LoginView from '../views/LoginView.vue'
+import VitrinePublicaView from '../views/VitrinePublicaView.vue'
 import GerenteDashboardView from '../views/GerenteDashboardView.vue'
 import VendedorDashboardView from '../views/VendedorDashboardView.vue'
 
 const routes = [
   {
     path: '/',
-    redirect: '/login',
+    redirect: '/vitrine',
+  },
+  {
+    path: '/vitrine',
+    name: 'vitrine',
+    component: VitrinePublicaView,
   },
   {
     path: '/login',

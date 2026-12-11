@@ -135,9 +135,25 @@ SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
 
 -- -----------------------------------------------------
--- Dados iniciais de teste
--- (Em produção, cadastre senhas usando PasswordHasher.hash() no backend Java)
+-- Dados iniciais de teste (Funcionários + 12 Veículos variados: Carros, Motos e Utilitários)
+-- (Em produção, cadastre senhas usando PasswordHasher.hash() no backend)
 -- -----------------------------------------------------
 INSERT IGNORE INTO `conserc_db`.`funcionarios` (`nome`, `usuario`, `email`, `senha`, `funcao`, `is_actived`) VALUES
   ('Carlos Eduardo Mendes', 'gerente', 'gerente@autojava.com.br', '1234', 'gerente', 's'),
   ('Rafael Souza', 'vendedor', 'rafael.vendedor@autojava.com.br', '1234', 'vendedor', 's');
+
+INSERT IGNORE INTO `conserc_db`.`veiculos`
+  (`marca`, `modelo`, `categoria`, `ano`, `cor`, `numero_de_serie`, `potencia`, `valor`, `km`, `status`, `is_actived`, `condicao`)
+VALUES
+  ('Volkswagen', 'VW Gol 1.0 Trend', 'carro', 2018, 'Prata', '9BWAA05W8JP012345', '82 cv (1.0 Flex)', 42900.00, 68400.0, 'disponivel', 's', 'seminovo'),
+  ('Chevrolet', 'Chevrolet Onix LT Turbo', 'carro', 2023, 'Branco', '9BGKS48U0PG445566', '116 cv (1.0 Turbo)', 84900.00, 24500.0, 'disponivel', 's', 'seminovo'),
+  ('Honda', 'Honda Civic EXL', 'carro', 2022, 'Cinza Chumbo', '93HFC2650NZ104512', '155 cv (2.0 i-VTEC)', 132900.00, 34500.0, 'disponivel', 's', 'seminovo'),
+  ('Toyota', 'Toyota Corolla XEi', 'carro', 2025, 'Preto', '9BRB29BE0S2054321', '175 cv (2.0 Dynamic)', 158900.00, 0.0, 'disponivel', 's', 'novo'),
+  ('Hyundai', 'Hyundai HB20 Comfort', 'carro', 2024, 'Azul', '9BHBG51CAP2112233', '80 cv (1.0 Kappa)', 79500.00, 14200.0, 'disponivel', 's', 'seminovo'),
+  ('Honda', 'Honda CG 160 Titan', 'moto', 2025, 'Vermelha', '9C2KC2200SR100001', '162 cc (15,1 cv)', 18900.00, 0.0, 'disponivel', 's', 'novo'),
+  ('Yamaha', 'Yamaha Fazer FZ25 ABS', 'moto', 2024, 'Azul Racing', '9C6RG4110R0200002', '249 cc (21,3 cv)', 23500.00, 6800.0, 'disponivel', 's', 'seminovo'),
+  ('Honda', 'Honda CB 500F ABS', 'moto', 2025, 'Preta', '9C2PC4500SR300003', '471 cc (50,2 cv)', 44900.00, 0.0, 'disponivel', 's', 'novo'),
+  ('Yamaha', 'Yamaha MT-03 ABS', 'moto', 2023, 'Cinza Fosco', '9C6RH1210P0400004', '321 cc (42 cv)', 31800.00, 9400.0, 'disponivel', 's', 'seminovo'),
+  ('Fiat', 'Fiat Strada Freedom Cab. Dupla', 'utilitario', 2026, 'Branco', '9BD281B9PT1230001', '107 cv (1.3 Firefly)', 118990.00, 0.0, 'disponivel', 's', 'novo'),
+  ('Toyota', 'Toyota Hilux SRX 4x4 Diesel', 'utilitario', 2023, 'Prata', '8AJBA3CD0P1500005', '204 cv (2.8 Turbo Diesel)', 269000.00, 41000.0, 'disponivel', 's', 'seminovo'),
+  ('Volkswagen', 'VW Saveiro Robust CS', 'utilitario', 2022, 'Branco', '9BWKB45U0NP600006', '116 cv (1.6 MSI)', 74900.00, 52300.0, 'disponivel', 's', 'seminovo');
