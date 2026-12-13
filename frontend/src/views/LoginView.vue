@@ -34,10 +34,10 @@ async function entrar() {
   <div class="login-page">
     <div class="login-card card">
       <div class="login-brand">
-        <div class="brand-logo">AJ</div>
+        <div class="brand-logo">GC</div>
         <div>
-          <h1>Auto Java</h1>
-          <p>Sistema de Gestão para Concessionária</p>
+          <h1>Gerenciamento de Concessionária</h1>
+          <p>Sistema de Gestão de Veículos, Clientes e Vendas</p>
         </div>
       </div>
 

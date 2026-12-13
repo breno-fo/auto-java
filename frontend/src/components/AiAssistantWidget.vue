@@ -25,7 +25,7 @@ const configModo = computed(() => {
       subtitulo: 'Google AI Studio · Tire dúvidas sobre veículos',
       botao: 'Falar com IA',
       saudacao:
-        'Olá! Sou o Consultor Virtual da Auto Java. Posso te ajudar a encontrar carros, motos ou utilitários disponíveis na loja. O que você procura hoje?',
+        'Olá! Sou o Consultor Virtual do Gerenciamento de Concessionária. Posso te ajudar a encontrar carros, motos ou utilitários disponíveis na loja. O que você procura hoje?',
       sugestoes: ['Quais motos estão disponíveis?', 'Qual o veículo mais barato?', 'Tem algum 0 km?'],
     }
   }
@@ -35,16 +35,16 @@ const configModo = computed(() => {
       subtitulo: 'Google AI Studio · Apoio rápido no pátio',
       botao: 'Assistente IA',
       saudacao:
-        'Olá! Sou o Assistente de Pátio da Auto Java. Pergunte sobre veículos disponíveis, motos ou como reservar um carro por 48h.',
+        'Olá! Sou o Assistente de Pátio do Gerenciamento de Concessionária. Pergunte sobre veículos disponíveis, motos ou como reservar um carro por 48h.',
       sugestoes: ['Veículos disponíveis', 'Qual o menor preço?', 'Como reservar por 48h?'],
     }
   }
   return {
-    titulo: 'Assistente Auto Java · IA',
+    titulo: 'Assistente de Gestão · IA',
     subtitulo: 'Google AI Studio · Gestão & Operação',
     botao: 'Assistente IA',
     saudacao:
-      'Olá, Gerente! Estou conectado à API do Google AI Studio para ajudar com análise de estoque, vendas e operação do sistema.',
+      'Olá, Gerente! Estou conectado à API do Google AI Studio para ajudar com análise de estoque, vendas, equipe e operação do sistema.',
     sugestoes: ['Resumo do estoque', 'Veículos reservados', 'Qual o menor preço?'],
   }
 })
@@ -97,7 +97,7 @@ function gerarRespostaLocal(texto) {
     return `Atualmente há ${res.length} veículo(s) reservado(s) aguardando fechamento.`
   }
 
-  return `Hoje temos ${disponiveis.length} veículo(s) disponível(is) no estoque da Auto Java. Pergunte sobre motos, veículos 0 km ou menor preço!`
+  return `Hoje temos ${disponiveis.length} veículo(s) disponível(is) no estoque da concessionária. Pergunte sobre motos, veículos 0 km ou menor preço!`
 }
 
 async function enviar(textoOpcional) {

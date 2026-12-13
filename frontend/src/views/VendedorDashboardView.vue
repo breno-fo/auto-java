@@ -85,7 +85,7 @@ function confirmarReserva() {
   <div class="vendedor-shell">
     <header class="vendedor-topbar">
       <div>
-        <strong>Auto Java · Pátio</strong>
+        <strong>Gerenciamento de Concessionária · Pátio</strong>
         <p>Olá, {{ auth.usuario?.nome }}</p>
       </div>
       <button class="btn btn-secondary btn-sm" @click="sair">Sair</button>

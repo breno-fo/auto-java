@@ -138,7 +138,7 @@ function salvarCliente() {
 }
 
 function mensagemWhatsapp(cliente) {
-  return `Olá ${cliente.nome.split(' ')[0]}, tudo bem? Aqui é da concessionária Auto Java!`
+  return `Olá ${cliente.nome.split(' ')[0]}, tudo bem? Aqui é da equipe de Gerenciamento de Concessionária!`
 }
 </script>
 

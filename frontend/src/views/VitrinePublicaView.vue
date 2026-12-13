@@ -65,7 +65,7 @@ const veiculosFiltrados = computed(() => {
 })
 
 function linkWhatsappVeiculo(v) {
-  const msg = `Olá! Vi o ${v.modelo} (${v.ano}) por ${formatCurrency(v.valor)} na vitrine da Auto Java e gostaria de mais informações.`
+  const msg = `Olá! Vi o ${v.modelo} (${v.ano}) por ${formatCurrency(v.valor)} na vitrine do sistema de Gerenciamento de Concessionária e gostaria de mais informações.`
   return whatsappLink(TELEFONE_LOJA, msg)
 }
 </script>
@@ -76,9 +76,9 @@ function linkWhatsappVeiculo(v) {
     <header class="vitrine-header">
       <div class="header-inner">
         <div class="brand">
-          <div class="brand-badge">AJ</div>
+          <div class="brand-badge">GC</div>
           <div>
-            <strong>Auto Java</strong>
+            <strong>Gerenciamento de Concessionária</strong>
             <span>Showroom de Carros, Motos & Utilitários</span>
           </div>
         </div>
@@ -88,7 +88,7 @@ function linkWhatsappVeiculo(v) {
             Ligar: {{ TELEFONE_EXIBICAO }}
           </a>
           <a
-            :href="whatsappLink(TELEFONE_LOJA, 'Olá! Gostaria de falar com um vendedor da Auto Java.')"
+            :href="whatsappLink(TELEFONE_LOJA, 'Olá! Gostaria de falar com um vendedor da concessionária.')"
             target="_blank"
             rel="noopener noreferrer"
             class="btn btn-success btn-sm"
@@ -106,7 +106,7 @@ function linkWhatsappVeiculo(v) {
     <section class="vitrine-hero">
       <div class="hero-inner">
         <span class="badge badge-info">Estoque Atualizado em Tempo Real</span>
-        <h1>Encontre seu próximo veículo na Auto Java</h1>
+        <h1>Encontre seu próximo veículo</h1>
         <p>
           Carros, motos e utilitários revisados com procedência garantida.
           Fale direto com nossos vendedores pelo WhatsApp ou tire dúvidas agora com nossa IA.

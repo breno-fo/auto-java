@@ -1,6 +1,6 @@
 {
-  "name": "Auto Java — Gestão de Concessionária",
-  "short_name": "Auto Java",
+  "name": "Gerenciamento de Concessionária",
+  "short_name": "Concessionária",
   "description": "Sistema interno de gestão de estoque, clientes e vendas para concessionárias.",
   "start_url": "/login",
   "display": "standalone",

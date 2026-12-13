@@ -62,9 +62,9 @@ function aoAdicionarAtendimento({ cliente_id, nota }) {
   <div class="app-shell">
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-badge">AJ</div>
+        <div class="brand-badge">GC</div>
         <div>
-          <strong>Auto Java</strong>
+          <strong>Gerenciamento de Concessionária</strong>
           <span>Painel do Gerente</span>
         </div>
       </div>

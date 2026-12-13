@@ -126,7 +126,7 @@ function salvarFuncionario() {
               </div>
               <div class="form-field">
                 <label>E-mail (para acesso)</label>
-                <input v-model="novoFunc.email" type="email" class="input" placeholder="nome@autojava.com.br" />
+                <input v-model="novoFunc.email" type="email" class="input" placeholder="nome@concessionaria.com.br" />
               </div>
               <div class="form-field">
                 <label>Função</label>

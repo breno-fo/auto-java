@@ -138,7 +138,7 @@ function exportarRelatorioCsv() {
     valor: formatCurrency(v.valor_total),
   }))
 
-  exportarParaCsv(`vendas-autojava-${new Date().toISOString().slice(0, 10)}.csv`, colunas, linhas)
+  exportarParaCsv(`vendas-concessionaria-${new Date().toISOString().slice(0, 10)}.csv`, colunas, linhas)
   toast.sucesso('Relatório CSV exportado com sucesso!')
 }
 </script>
