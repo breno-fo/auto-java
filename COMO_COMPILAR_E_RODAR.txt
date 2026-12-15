@@ -1,9 +1,9 @@
 ========================================================================
-HORIZONTE VEICULOS (AUTO JAVA) — GUIA RAPIDO DE COMPILACAO E EXECUCAO
+PROJETO HORIZON (HORIZONTE VEICULOS) — COMO COMPILAR E RODAR
 ========================================================================
 
-REQUISITOS:
-- Java JDK 21 ou superior (no Windows ja existe o Source\jdk-27)
+REQUISITOS GERAIS:
+- Java JDK 21 ou superior
 - MySQL ou MariaDB rodando na porta 3306 com o banco importado:
   Arquivo SQL: Source\conserc_db.sql
 - Node.js 18+ e npm (para os frontends Vue.js)
@@ -11,44 +11,86 @@ REQUISITOS:
 
 
 ========================================================================
-1. WINDOWS (PowerShell)
+1. WINDOWS 10 — MAQUINA DA ESCOLA (APOS CLONAR DO GIT)
 ========================================================================
 
---- A) Compilar e rodar o Backend Java (porta 8085) ---
+--- Passo 1: Clonar o projeto na branch v2-frontend-test ---
+   git clone -b v2-frontend-test https://github.com/breno-fo/Horizon.git
+   cd Horizon
 
-1. Entre na pasta Source:
-   cd "c:\Users\breno\Downloads\ALGORITMOS QUE FUI FAZENDO PRA PRATICAR\PROJETOS\Auto Java\Source"
+   (Obs.: se o repositorio ainda estiver com o link antigo no Git, use:
+    git clone -b v2-frontend-test https://github.com/breno-fo/auto-java.git Horizon
+    cd Horizon)
+
+--- Passo 2: Conferir ferramentas instaladas na maquina da escola ---
+   Abra o Prompt de Comando (CMD) ou PowerShell e teste:
+   java -version
+   javac -version
+   node -v
+   npm.cmd -v
+
+   * DICA IMPORTANTE NO WINDOWS 10 DA ESCOLA:
+     Muitas maquinas bloqueiam "npm" no PowerShell por politica de seguranca.
+     Por isso, SEMPRE use "npm.cmd" no lugar de "npm" (ou use o Prompt CMD).
+
+--- Passo 3: Importar o banco de dados no MySQL / MariaDB ---
+   1. Abra o MySQL Workbench (ou XAMPP / terminal MySQL) na maquina da escola.
+   2. Crie o banco "conserc_db" e execute o arquivo:
+      Source\conserc_db.sql
+   3. Se o MySQL da escola tiver senha (ex.: "root" ou "1234"), anote a senha
+      para colocar no Passo 4! Se nao tiver senha, deixe em branco.
+
+--- Passo 4: Compilar e rodar o Backend Java (forma mais facil!) ---
+   1. Abra o Prompt de Comando (CMD) na pasta "Horizon\Source".
+   2. Defina a senha do MySQL (se houver) e a chave da IA:
+      set AUTOJAVA_DB_USER=root
+      set AUTOJAVA_DB_PASS=
+      set GEMINI_API_KEY=SUA_CHAVE_DO_GEMINI_AQUI
+   3. Rode o script pronto:
+      rodar_windows.bat
+
+   (Ele compila tudo automaticamente com javac e sobe a API na porta 8085!)
+
+--- Passo 5: Rodar a Vitrine do Cliente (porta 5174) ---
+   Abra OUTRO terminal na pasta "Horizon\frontend-vitrine":
+   npm.cmd install
+   npm.cmd run dev
+
+   Acesse no navegador: http://localhost:5174/
+
+--- Passo 6: Rodar o Portal Interno — Login / Gerente / Vendedor (porta 5173) ---
+   Abra OUTRO terminal na pasta "Horizon\frontend":
+   npm.cmd install
+   npm.cmd run dev
+
+   Acesse no navegador: http://localhost:5173/
+
+
+========================================================================
+2. WINDOWS (ESTE COMPUTADOR — USANDO O JDK 27 LOCAL EM Source\jdk-27)
+========================================================================
+
+1. Entre na pasta Source pelo PowerShell:
+   cd "c:\Users\breno\Downloads\ALGORITMOS QUE FUI FAZENDO PRA PRATICAR\PROJETOS\Horizon\Source"
 
 2. Compile todos os arquivos .java:
    $arquivos = Get-ChildItem -Recurse "backend\src" -Filter "*.java" | ForEach-Object { $_.FullName }
    .\jdk-27\bin\javac.exe -encoding UTF-8 -d backend\out $arquivos
 
-3. Defina as variaveis e inicie o servidor Java:
+3. Inicie o servidor Java (porta 8085):
    $env:AUTOJAVA_PORT = "8085"
    $env:AUTOJAVA_DB_URL = "jdbc:mysql://localhost:3306/conserc_db_v2?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo"
    $env:GEMINI_API_KEY = "SUA_CHAVE_DO_GEMINI_AQUI"
 
    .\jdk-27\bin\java.exe -cp "backend\out;lib\mysql-connector-j-9.1.0.jar" autojava.ApiServer
 
---- B) Rodar a Vitrine do Cliente (porta 5174) ---
-
-   cd "..\frontend-vitrine"
+4. Frontends (em terminais separados, dentro de Horizon\frontend-vitrine e Horizon\frontend):
    npm.cmd install
    npm.cmd run dev
-
-   Acesse: http://localhost:5174/
-
---- C) Rodar o Portal Interno — Login / Gerente / Vendedor (porta 5173) ---
-
-   cd "..\frontend"
-   npm.cmd install
-   npm.cmd run dev
-
-   Acesse: http://localhost:5173/
 
 
 ========================================================================
-2. LINUX (Ubuntu / Debian / Arch / etc. — Terminal Bash)
+3. LINUX (Ubuntu / Debian / Arch / etc. — Terminal Bash)
 ========================================================================
 
 --- A) Instalar dependencias basicas (se ainda nao tiver) ---
