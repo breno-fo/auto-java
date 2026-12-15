@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" fill="none">
+  <defs>
+    <clipPath id="hOuterClip">
+      <path d="M18 22L33 17H63L78 22L76 74L61 79H35L20 74Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Fundo branco arredondado -->
+  <rect width="1200" height="400" rx="24" fill="#FFFFFF"/>
+
+  <!-- Logo H centralizada -->
+  <g transform="translate(504, 46) scale(2)">
+    <path d="M18 22L33 17L30 47H66L63 17L78 22L76 74L61 79L57 57H39L35 79L20 74L18 22Z" fill="#0F2744"/>
+    <g clip-path="url(#hOuterClip)">
+      <path d="M16 47.5c21-6.5 43-6.5 64 0l-1 5c-20-6-42-6-62 0l-1-5Z" fill="#F59E0B"/>
+    </g>
+    <path d="M36 42a12 12 0 0 1 24 0c-8-1.5-16-1.5-24 0Z" fill="#FBBF24"/>
+  </g>
+
+  <!-- Tipografia HORIZONTE VEÍCULOS -->
+  <text
+    x="600"
+    y="296"
+    text-anchor="middle"
+    fill="#0F2744"
+    font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    font-size="30"
+    font-weight="800"
+    letter-spacing="7"
+  >HORIZONTE</text>
+  <text
+    x="600"
+    y="334"
+    text-anchor="middle"
+    fill="#0F2744"
+    opacity="0.8"
+    font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    font-size="20"
+    font-weight="500"
+    letter-spacing="8"
+  >VEÍCULOS</text>
+</svg>

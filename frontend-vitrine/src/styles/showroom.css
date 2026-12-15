@@ -1,0 +1,399 @@
+:root {
+  /* Paleta Oficial Horizonte Veículos — Tema Claro (Alabastro Suave) */
+  --brand-navy: #0f2744;
+  --brand-navy-hover: #173a63;
+  --brand-navy-soft: #e6edf6;
+  --brand-amber: #f59e0b;
+  --brand-amber-deep: #d97706;
+  --brand-sun: #fbbf24;
+  --brand-amber-soft: #fef3dc;
+
+  --bg: #f2f4f7;
+  --bg-alt: #e9edf3;
+  --bg-surface: #fafbfd;
+  --bg-elevated: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.88);
+  --bg-glass-strong: rgba(255, 255, 255, 0.94);
+  --bg-nav-scrolled: rgba(247, 248, 250, 0.88);
+  --bg-cat-start: #f4eee5;
+  --bg-cat-mid: #f5f1ea;
+  --bg-cat-end: #f6f4ef;
+  --bg-catalog-start: #f7f5f1;
+  --bg-catalog-end: #f2f3f6;
+  --bg-story-start: #eceff4;
+  --bg-story-end: #f2eee7;
+  --bg-ai-start: #f2eee7;
+  --bg-ai-end: #efe8dc;
+  --bg-contact-start: #efe8dc;
+  --bg-contact-end: #ede6da;
+  --bg-brand-strip: #faf8f5;
+  --wave-cat-fill: #f7f5f1;
+  --wave-story-fill: #eceff4;
+
+  --border: rgba(15, 39, 68, 0.1);
+  --border-strong: rgba(15, 39, 68, 0.18);
+
+  --text: #0f2744;
+  --text-secondary: #334760;
+  --text-muted: #62748b;
+
+  --accent: #0f2744;
+  --accent-bright: #1b4372;
+  --accent-cyan: #d97706;
+  --accent-soft: #e6edf6;
+
+  --emerald: #15803d;
+  --emerald-soft: #dcfce7;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --whatsapp: #16a34a;
+  --whatsapp-hover: #15803d;
+
+  --gradient-accent: linear-gradient(135deg, #0f2744 0%, #1c4474 100%);
+  --gradient-horizon: linear-gradient(90deg, #0f2744 0%, #f59e0b 52%, #fbbf24 100%);
+
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --shadow-sm: 0 4px 16px rgba(15, 39, 68, 0.05);
+  --shadow-card: 0 14px 36px rgba(15, 39, 68, 0.08), 0 2px 6px rgba(15, 39, 68, 0.04);
+  --shadow-hover: 0 24px 52px rgba(15, 39, 68, 0.14), 0 4px 16px rgba(245, 158, 11, 0.1);
+
+  /* Logo adaptativa dia/noite */
+  --logo-h-fill: #0f2744;
+  --logo-h-stroke: transparent;
+  --logo-arc-fill: #f59e0b;
+  --logo-sun-fill: #fbbf24;
+  --logo-aura-opacity: 0;
+  --logo-aura-scale: 0.65;
+  --logo-shadow: drop-shadow(0 6px 14px rgba(15, 39, 68, 0.14));
+}
+
+/* =========================================================
+   TEMA ESCURO — AZUL SUAVE HORIZONTE (nunca preto chapado!)
+   ========================================================= */
+:root[data-theme='dark'] {
+  --brand-navy: #38bdf8;
+  --brand-navy-hover: #0ea5e9;
+  --brand-navy-soft: rgba(56, 189, 248, 0.14);
+  --brand-amber: #fbbf24;
+  --brand-amber-deep: #fbbf24;
+  --brand-sun: #fde047;
+  --brand-amber-soft: rgba(251, 191, 36, 0.15);
+
+  --bg: #11223b;
+  --bg-alt: #162a47;
+  --bg-surface: #193052;
+  --bg-elevated: #1f3961;
+  --bg-glass: rgba(20, 39, 68, 0.84);
+  --bg-glass-strong: rgba(24, 46, 79, 0.94);
+  --bg-nav-scrolled: rgba(15, 31, 56, 0.88);
+  --bg-cat-start: #12233d;
+  --bg-cat-mid: #152946;
+  --bg-cat-end: #172d4d;
+  --bg-catalog-start: #172d4d;
+  --bg-catalog-end: #132541;
+  --bg-story-start: #162b4a;
+  --bg-story-end: #13243f;
+  --bg-ai-start: #13243f;
+  --bg-ai-end: #101f37;
+  --bg-contact-start: #101f37;
+  --bg-contact-end: #0e1c33;
+  --bg-brand-strip: #142744;
+  --wave-cat-fill: #172d4d;
+  --wave-story-fill: #162b4a;
+
+  --border: rgba(186, 214, 255, 0.13);
+  --border-strong: rgba(186, 214, 255, 0.24);
+
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #93abc7;
+
+  --accent: #38bdf8;
+  --accent-bright: #7dd3fc;
+
+  /* Logo adaptativa no tema escuro: H branco-platina iluminado com aura celeste e brilho cromado */
+  --logo-h-fill: #f8fafc;
+  --logo-h-stroke: rgba(186, 230, 253, 0.58);
+  --logo-arc-fill: #fbbf24;
+  --logo-sun-fill: #fef08a;
+  --logo-aura-opacity: 1;
+  --logo-aura-scale: 1;
+  --logo-shadow: drop-shadow(0 0 14px rgba(125, 211, 252, 0.45))
+    drop-shadow(0 6px 18px rgba(7, 17, 32, 0.55));
+  --accent-cyan: #fbbf24;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+
+  --emerald: #4ade80;
+  --emerald-soft: rgba(34, 197, 94, 0.16);
+  --amber: #fcd34d;
+  --amber-soft: rgba(251, 191, 36, 0.16);
+
+  --gradient-accent: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+  --gradient-horizon: linear-gradient(90deg, #38bdf8 0%, #f59e0b 55%, #fde047 100%);
+
+  --shadow-sm: 0 6px 20px rgba(4, 12, 26, 0.28);
+  --shadow-card: 0 16px 40px rgba(4, 12, 26, 0.42), 0 2px 8px rgba(4, 12, 26, 0.22);
+  --shadow-hover: 0 26px 56px rgba(4, 12, 26, 0.55), 0 4px 20px rgba(251, 191, 36, 0.14);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: clip;
+  transition: background-color 0.65s ease, color 0.45s ease;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.65s ease, color 0.45s ease;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-mono-num {
+  font-family: 'Space Grotesk', 'Inter', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Container */
+.container {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 560px) {
+  .container {
+    padding: 0 16px;
+  }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--gradient-accent);
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(15, 39, 68, 0.26);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(15, 39, 68, 0.34);
+}
+
+.btn-glass {
+  background: var(--bg-glass-strong);
+  color: var(--text);
+  border-color: var(--border-strong);
+  backdrop-filter: blur(12px);
+}
+
+.btn-glass:hover {
+  background: var(--bg-elevated);
+  border-color: var(--brand-amber);
+  color: var(--text);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-whatsapp {
+  background: var(--whatsapp);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.24);
+}
+
+.btn-whatsapp:hover {
+  background: var(--whatsapp-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(22, 163, 74, 0.32);
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 0.82rem;
+}
+
+/* Badges */
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background: var(--bg-glass);
+  color: var(--text-secondary);
+}
+
+.pill-badge.live {
+  border-color: rgba(21, 128, 61, 0.28);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.pill-badge.gold {
+  border-color: rgba(245, 158, 11, 0.38);
+  background: var(--brand-amber-soft);
+  color: var(--brand-amber-deep);
+}
+
+.pill-badge.blue {
+  border-color: rgba(56, 189, 248, 0.25);
+  background: var(--brand-navy-soft);
+  color: var(--accent);
+}
+
+/* Scroll Choreography */
+.reveal {
+  opacity: 0;
+  transform: translateY(38px) scale(0.98);
+  filter: blur(6px);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform, filter;
+}
+
+.reveal.reveal-left {
+  transform: translateX(-36px) translateY(16px) scale(0.98);
+}
+
+.reveal.reveal-right {
+  transform: translateX(36px) translateY(16px) scale(0.98);
+}
+
+.reveal.reveal-scale {
+  transform: translateY(28px) scale(0.94);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateX(0) translateY(0) scale(1);
+  filter: blur(0);
+}
+
+.catalog-move-move,
+.catalog-move-enter-active,
+.catalog-move-leave-active {
+  transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.catalog-move-enter-from,
+.catalog-move-leave-to {
+  opacity: 0;
+  transform: translateY(22px) scale(0.95);
+}
+
+.catalog-move-leave-active {
+  position: absolute;
+}
+
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.32);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.52);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
+}

@@ -1,0 +1,96 @@
+========================================================================
+HORIZONTE VEICULOS (AUTO JAVA) — GUIA RAPIDO DE COMPILACAO E EXECUCAO
+========================================================================
+
+REQUISITOS:
+- Java JDK 21 ou superior (no Windows ja existe o Source\jdk-27)
+- MySQL ou MariaDB rodando na porta 3306 com o banco importado:
+  Arquivo SQL: Source\conserc_db.sql
+- Node.js 18+ e npm (para os frontends Vue.js)
+- Chave da API do Google AI Studio (GEMINI_API_KEY) para o Consultor IA
+
+
+========================================================================
+1. WINDOWS (PowerShell)
+========================================================================
+
+--- A) Compilar e rodar o Backend Java (porta 8085) ---
+
+1. Entre na pasta Source:
+   cd "c:\Users\breno\Downloads\ALGORITMOS QUE FUI FAZENDO PRA PRATICAR\PROJETOS\Auto Java\Source"
+
+2. Compile todos os arquivos .java:
+   $arquivos = Get-ChildItem -Recurse "backend\src" -Filter "*.java" | ForEach-Object { $_.FullName }
+   .\jdk-27\bin\javac.exe -encoding UTF-8 -d backend\out $arquivos
+
+3. Defina as variaveis e inicie o servidor Java:
+   $env:AUTOJAVA_PORT = "8085"
+   $env:AUTOJAVA_DB_URL = "jdbc:mysql://localhost:3306/conserc_db_v2?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo"
+   $env:GEMINI_API_KEY = "SUA_CHAVE_DO_GEMINI_AQUI"
+
+   .\jdk-27\bin\java.exe -cp "backend\out;lib\mysql-connector-j-9.1.0.jar" autojava.ApiServer
+
+--- B) Rodar a Vitrine do Cliente (porta 5174) ---
+
+   cd "..\frontend-vitrine"
+   npm.cmd install
+   npm.cmd run dev
+
+   Acesse: http://localhost:5174/
+
+--- C) Rodar o Portal Interno — Login / Gerente / Vendedor (porta 5173) ---
+
+   cd "..\frontend"
+   npm.cmd install
+   npm.cmd run dev
+
+   Acesse: http://localhost:5173/
+
+
+========================================================================
+2. LINUX (Ubuntu / Debian / Arch / etc. — Terminal Bash)
+========================================================================
+
+--- A) Instalar dependencias basicas (se ainda nao tiver) ---
+   sudo apt update
+   sudo apt install -y openjdk-21-jdk nodejs npm mysql-server
+
+--- B) Importar o banco de dados (primeira vez) ---
+   mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS conserc_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   mysql -u root -p conserc_db < Source/conserc_db.sql
+
+--- C) Compilar e rodar o Backend Java (porta 8085) ---
+   Nota: No Linux o separador do classpath (-cp) eh ":" (dois pontos) e nao ";"!
+
+   1. Entre na pasta Source:
+      cd Source
+
+   2. Compile os arquivos .java:
+      mkdir -p backend/out
+      javac -encoding UTF-8 -d backend/out $(find backend/src -name "*.java")
+
+   3. Inicie o servidor Java:
+      export AUTOJAVA_PORT="8085"
+      export AUTOJAVA_DB_URL="jdbc:mysql://localhost:3306/conserc_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo"
+      export AUTOJAVA_DB_USER="root"
+      export AUTOJAVA_DB_PASS=""
+      export GEMINI_API_KEY="SUA_CHAVE_DO_GEMINI_AQUI"
+
+      java -cp "backend/out:lib/mysql-connector-j-9.1.0.jar" autojava.ApiServer
+
+   (Dica: voce tambem pode rodar tudo direto com o script pronto:
+    GEMINI_API_KEY="SUA_CHAVE" ./Source/rodar_linux.sh)
+
+--- D) Rodar a Vitrine do Cliente (porta 5174) ---
+   cd frontend-vitrine
+   npm install
+   npm run dev
+
+   Acesse: http://localhost:5174/
+
+--- E) Rodar o Portal Interno (porta 5173) ---
+   cd frontend
+   npm install
+   npm run dev
+
+   Acesse: http://localhost:5173/
