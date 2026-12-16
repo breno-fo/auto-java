@@ -18,6 +18,7 @@ import CompareModal from './components/CompareModal.vue'
 import AiSpotlightSection from './components/AiSpotlightSection.vue'
 import AiChatDrawer from './components/AiChatDrawer.vue'
 import WhatsAppIcon from './components/WhatsAppIcon.vue'
+import AiRobotIcon from './components/AiRobotIcon.vue'
 
 const veiculos = ref([])
 const aoVivo = ref(false)
@@ -381,7 +382,8 @@ onUnmounted(() => {
               class="btn btn-glass btn-sm"
               @click="abrirChat('Quais veículos estão disponíveis hoje?')"
             >
-              ✦ Perguntar à IA
+              <AiRobotIcon :size="17" />
+              Perguntar à IA
             </button>
           </div>
         </div>
@@ -420,7 +422,8 @@ onUnmounted(() => {
           <div class="story-cta">
             <a href="#estoque" class="btn btn-primary btn-sm">Ver modelos disponíveis</a>
             <button type="button" class="btn btn-glass btn-sm" @click="abrirChat()">
-              ✦ Tirar dúvida agora
+              <AiRobotIcon :size="17" />
+              Tirar dúvida agora
             </button>
           </div>
         </div>

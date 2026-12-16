@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { formatCurrencyCompact } from '../utils/formatters'
 import HorizonteLogo from './HorizonteLogo.vue'
 import HorizonDesertScene from './HorizonDesertScene.vue'
+import AiRobotIcon from './AiRobotIcon.vue'
 
 const props = defineProps({
   veiculos: { type: Array, default: () => [] },
@@ -128,7 +129,7 @@ function irCategoria(cat) {
                 </svg>
               </a>
               <button type="button" class="btn btn-glass btn-sm" @click="emit('open-ai')">
-                <span class="ai-spark">✦</span>
+                <AiRobotIcon :size="18" />
                 Consultor IA
               </button>
             </div>

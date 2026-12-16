@@ -7,6 +7,7 @@ import {
 } from '../utils/formatters'
 import HorizonteLogo from './HorizonteLogo.vue'
 import WhatsAppIcon from './WhatsAppIcon.vue'
+import AiRobotIcon from './AiRobotIcon.vue'
 
 defineProps({
   aoVivo: { type: Boolean, default: false },
@@ -69,7 +70,8 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 
         <div class="mobile-only-actions">
           <button type="button" class="btn btn-primary btn-sm" @click="menuAberto = false; emit('open-ai')">
-            ✦ Perguntar à IA
+            <AiRobotIcon :size="16" />
+            Perguntar à IA
           </button>
         </div>
       </nav>

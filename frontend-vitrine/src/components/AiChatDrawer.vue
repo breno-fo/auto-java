@@ -2,6 +2,7 @@
 import { nextTick, ref } from 'vue'
 import { enviarPerguntaIa } from '../services/showroomApi'
 import { formatCurrency } from '../utils/formatters'
+import AiRobotIcon from './AiRobotIcon.vue'
 
 const props = defineProps({
   veiculos: { type: Array, default: () => [] },
@@ -108,7 +109,9 @@ defineExpose({ abrirComPergunta })
       <div v-if="aberto" class="chat-drawer">
         <div class="chat-header">
           <div class="header-id">
-            <div class="ai-avatar">✦</div>
+            <div class="ai-avatar">
+              <AiRobotIcon :size="24" />
+            </div>
             <div>
               <strong>Consultor Horizonte · IA</strong>
               <span>{{ origemAtual }}</span>
@@ -157,7 +160,7 @@ defineExpose({ abrirComPergunta })
     </Transition>
 
     <button type="button" class="chat-fab" @click="aberto = !aberto">
-      <span class="fab-spark">✦</span>
+      <AiRobotIcon :size="22" />
       <span>{{ aberto ? 'Fechar Consultor' : 'Consultor IA' }}</span>
     </button>
   </div>
@@ -229,16 +232,14 @@ defineExpose({ abrirComPergunta })
 }
 
 .ai-avatar {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-  color: var(--brand-navy);
+  background: rgba(15, 39, 68, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
-  font-weight: 800;
 }
 
 .header-id strong {

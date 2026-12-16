@@ -10,6 +10,7 @@ import {
   whatsappVeiculoLink,
 } from '../utils/formatters'
 import WhatsAppIcon from './WhatsAppIcon.vue'
+import AiRobotIcon from './AiRobotIcon.vue'
 
 const props = defineProps({
   veiculo: { type: Object, required: true },
@@ -131,7 +132,7 @@ const isZeroKm = computed(() => props.veiculo.condicao === 'NOVO')
           title="Perguntar à IA sobre este veículo"
           @click="emit('ask-ai', veiculo)"
         >
-          ✦
+          <AiRobotIcon :size="20" />
         </button>
       </div>
     </div>

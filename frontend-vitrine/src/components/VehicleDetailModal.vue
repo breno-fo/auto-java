@@ -12,6 +12,7 @@ import {
   whatsappVeiculoLink,
 } from '../utils/formatters'
 import WhatsAppIcon from './WhatsAppIcon.vue'
+import AiRobotIcon from './AiRobotIcon.vue'
 
 const props = defineProps({
   veiculo: { type: Object, default: null },
@@ -176,7 +177,8 @@ const linkWhatsappComSimulacao = computed(() => {
                   class="btn btn-primary btn-sm flex-1"
                   @click="emit('ask-ai', veiculo); emit('close')"
                 >
-                  ✦ Perguntar à IA
+                  <AiRobotIcon :size="17" />
+                  Perguntar à IA
                 </button>
               </div>
             </div>
