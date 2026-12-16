@@ -70,7 +70,7 @@ const cards = computed(() => {
 
     <div class="container chapter-content">
       <div class="chapter-head reveal">
-        <span class="chapter-eyebrow">01 · Nossas Linhas</span>
+        <span class="chapter-eyebrow">Nossas Linhas</span>
         <h2>Três universos, o mesmo padrão de procedência</h2>
         <p>Selecione uma categoria abaixo para navegar direto pelos modelos disponíveis.</p>
       </div>

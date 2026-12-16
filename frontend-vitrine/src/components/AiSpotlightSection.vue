@@ -28,7 +28,7 @@ const prompts = [
         <div class="spotlight-glow" aria-hidden="true"></div>
 
         <div class="spotlight-left">
-          <span class="pill-badge gold">04 · Consultor Virtual · Horizonte Veículos</span>
+          <span class="pill-badge gold">Consultor Virtual · Horizonte Veículos</span>
           <h2>Não sabe qual modelo escolher?<br />Pergunte ao Consultor da Horizonte.</h2>
           <p>
             Conectado em tempo real ao estoque oficial da Horizonte Veículos.

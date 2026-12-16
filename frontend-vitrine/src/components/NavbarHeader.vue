@@ -1,12 +1,12 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import {
-  PORTAL_INTERNO_URL,
   TELEFONE_EXIBICAO,
   TELEFONE_LOJA,
   whatsappLink,
 } from '../utils/formatters'
 import HorizonteLogo from './HorizonteLogo.vue'
+import WhatsAppIcon from './WhatsAppIcon.vue'
 
 defineProps({
   aoVivo: { type: Boolean, default: false },
@@ -71,9 +71,6 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
           <button type="button" class="btn btn-primary btn-sm" @click="menuAberto = false; emit('open-ai')">
             ✦ Perguntar à IA
           </button>
-          <a :href="PORTAL_INTERNO_URL" class="btn btn-glass btn-sm">
-            Área Corporativa ↗
-          </a>
         </div>
       </nav>
 
@@ -115,17 +112,11 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
           :href="whatsappLink('Olá! Gostaria de falar com um consultor da Horizonte Veículos.')"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn btn-whatsapp btn-sm"
+          class="btn btn-whatsapp btn-whatsapp-icon"
+          aria-label="Falar no WhatsApp"
+          title="Falar no WhatsApp"
         >
-          WhatsApp
-        </a>
-
-        <a
-          :href="PORTAL_INTERNO_URL"
-          class="portal-chip"
-          title="Acesso exclusivo para Gerentes e Vendedores (porta 5173)"
-        >
-          Área Interna ↗
+          <WhatsAppIcon :size="19" />
         </a>
 
         <button
@@ -355,21 +346,11 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
   background: var(--bg-elevated);
 }
 
-.portal-chip {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  padding: 7px 12px;
+.btn-whatsapp-icon {
+  width: 38px;
+  height: 38px;
+  padding: 0;
   border-radius: 999px;
-  border: 1px dashed var(--border-strong);
-  background: var(--bg-glass);
-  transition: all 0.25s ease;
-}
-
-.portal-chip:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-soft);
 }
 
 .menu-toggle,
@@ -378,8 +359,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 }
 
 @media (max-width: 1080px) {
-  .phone-link,
-  .portal-chip {
+  .phone-link {
     display: none;
   }
 }
@@ -475,9 +455,10 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
     gap: 7px;
     flex-shrink: 0;
   }
-  .nav-actions .btn-whatsapp {
-    padding: 8px 12px;
-    font-size: 0.78rem;
+  .nav-actions .btn-whatsapp-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
   }
   .theme-toggle,
   .menu-toggle {

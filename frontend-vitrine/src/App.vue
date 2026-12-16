@@ -2,7 +2,6 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { carregarEstoquePublico } from './services/showroomApi'
 import {
-  PORTAL_INTERNO_URL,
   TELEFONE_EXIBICAO,
   TELEFONE_LOJA,
   formatCurrency,
@@ -18,6 +17,7 @@ import VehicleDetailModal from './components/VehicleDetailModal.vue'
 import CompareModal from './components/CompareModal.vue'
 import AiSpotlightSection from './components/AiSpotlightSection.vue'
 import AiChatDrawer from './components/AiChatDrawer.vue'
+import WhatsAppIcon from './components/WhatsAppIcon.vue'
 
 const veiculos = ref([])
 const aoVivo = ref(false)
@@ -299,7 +299,7 @@ onUnmounted(() => {
       <div class="container catalog-inner">
         <div class="section-head reveal">
           <div>
-            <span class="section-eyebrow">02 · Estoque Disponível</span>
+            <span class="section-eyebrow">Estoque Disponível</span>
             <h2>Escolha o modelo ideal para você</h2>
           </div>
           <p class="section-count font-mono-num">
@@ -411,7 +411,7 @@ onUnmounted(() => {
     <section id="diferenciais" class="story-section">
       <div class="container story-grid">
         <div class="story-sticky reveal reveal-left">
-          <span class="section-eyebrow">03 · Experiência de Compra</span>
+          <span class="section-eyebrow">Experiência de Compra</span>
           <h2>Transparência do primeiro clique até a entrega das chaves.</h2>
           <p>
             Projetamos nossa jornada para eliminar dúvidas, acelerar comparações
@@ -451,7 +451,7 @@ onUnmounted(() => {
       <div class="container">
         <div class="contact-banner reveal reveal-scale">
           <div>
-            <span class="pill-badge gold">05 · Horizonte Veículos</span>
+            <span class="pill-badge gold">Horizonte Veículos</span>
             <h2>Venha conhecer seu próximo veículo no pátio da Horizonte</h2>
             <p>
               Segunda a Sábado · Atendimento presencial, WhatsApp direto e Consultor IA disponível 24h.
@@ -464,8 +464,11 @@ onUnmounted(() => {
               target="_blank"
               rel="noopener noreferrer"
               class="btn btn-whatsapp"
+              aria-label="Chamar no WhatsApp"
+              title="Chamar no WhatsApp"
             >
-              Chamar no WhatsApp
+              <WhatsAppIcon :size="19" />
+              Chamar agora
             </a>
             <a :href="`tel:+55${TELEFONE_LOJA}`" class="btn btn-glass">
               Ligar: {{ TELEFONE_EXIBICAO }}
@@ -497,7 +500,6 @@ onUnmounted(() => {
           <a href="#categorias">Categorias</a>
           <a href="#estoque">Estoque</a>
           <a href="#consultor-ia">Consultor IA</a>
-          <a :href="PORTAL_INTERNO_URL" class="corp-link">Portal Gerente & Vendedor ↗</a>
         </div>
       </div>
     </footer>
@@ -1007,17 +1009,13 @@ onUnmounted(() => {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--footer-logo-bg);
+  border: 1px solid var(--footer-logo-border);
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
   transition: background 0.5s ease, border-color 0.5s ease;
-}
-
-:global(:root[data-theme='dark']) .footer-logo-plate {
-  background: rgba(30, 58, 95, 0.72);
-  border: 1px solid rgba(186, 214, 255, 0.24);
 }
 
 .footer-inner {
@@ -1056,11 +1054,6 @@ onUnmounted(() => {
 
 .footer-links a:hover {
   color: #fbbf24;
-}
-
-.corp-link {
-  color: #fbbf24 !important;
-  font-weight: 700;
 }
 
 /* Floating Compare Bar */

@@ -11,6 +11,7 @@ import {
   simularFinanciamento,
   whatsappVeiculoLink,
 } from '../utils/formatters'
+import WhatsAppIcon from './WhatsAppIcon.vue'
 
 const props = defineProps({
   veiculo: { type: Object, default: null },
@@ -159,8 +160,11 @@ const linkWhatsappComSimulacao = computed(() => {
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn btn-whatsapp btn-block"
+                aria-label="Enviar Proposta no WhatsApp"
+                title="Enviar Proposta no WhatsApp"
               >
-                Enviar Proposta no WhatsApp
+                <WhatsAppIcon :size="18" />
+                Enviar Proposta
               </a>
 
               <div class="secondary-ctas">

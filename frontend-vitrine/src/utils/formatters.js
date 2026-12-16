@@ -1,6 +1,5 @@
 export const TELEFONE_LOJA = '91999998888'
 export const TELEFONE_EXIBICAO = '(91) 99999-8888'
-export const PORTAL_INTERNO_URL = 'http://localhost:5173/login'
 
 export function formatCurrency(value) {
   return new Intl.NumberFormat('pt-BR', {

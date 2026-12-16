@@ -8,6 +8,7 @@ import {
   imagemPorCategoria,
   whatsappVeiculoLink,
 } from '../utils/formatters'
+import WhatsAppIcon from './WhatsAppIcon.vue'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -83,8 +84,11 @@ const maiorAno = computed(() =>
               target="_blank"
               rel="noopener noreferrer"
               class="btn btn-whatsapp btn-sm btn-full"
+              aria-label="Consultar no WhatsApp"
+              title="Consultar no WhatsApp"
             >
-              Consultar no WhatsApp
+              <WhatsAppIcon :size="16" />
+              Consultar
             </a>
           </div>
         </div>

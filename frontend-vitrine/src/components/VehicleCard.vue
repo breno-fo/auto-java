@@ -9,6 +9,7 @@ import {
   simularFinanciamento,
   whatsappVeiculoLink,
 } from '../utils/formatters'
+import WhatsAppIcon from './WhatsAppIcon.vue'
 
 const props = defineProps({
   veiculo: { type: Object, required: true },
@@ -117,10 +118,11 @@ const isZeroKm = computed(() => props.veiculo.condicao === 'NOVO')
           :href="whatsappVeiculoLink(veiculo)"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn btn-whatsapp btn-sm"
+          class="btn btn-whatsapp btn-wa-icon"
+          aria-label="Chamar no WhatsApp"
           title="Chamar no WhatsApp"
         >
-          WhatsApp
+          <WhatsAppIcon :size="17" />
         </a>
 
         <button
@@ -378,6 +380,14 @@ const isZeroKm = computed(() => props.veiculo.condicao === 'NOVO')
 
 .flex-1 {
   flex: 1;
+}
+
+.btn-wa-icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  flex-shrink: 0;
 }
 
 .btn-ai-mini {
