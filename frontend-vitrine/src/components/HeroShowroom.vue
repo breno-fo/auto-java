@@ -95,70 +95,71 @@ function irCategoria(cat) {
       <!-- ESPAÇO PANORÂMICO SOBRE A RODOVIA E OS CARROS EM MOVIMENTO -->
       <div class="scenic-spacer" aria-hidden="true"></div>
 
-      <!-- ZONA INFERIOR: Controles em vidro fosco nítido + KPIs -->
+      <!-- ZONA INFERIOR: Hub unificado, direto e clean -->
       <div class="hero-lower">
-        <div class="command-dock">
-          <div class="hero-cta-row">
-            <a href="#estoque" class="btn btn-primary">
-              Explorar Estoque
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+        <div class="hero-hub">
+          <div class="hub-top">
+            <form class="hero-search" @submit.prevent="buscarAgora">
+              <svg class="search-icon" viewBox="0 0 20 20" fill="currentColor" width="17" height="17">
                 <path
                   fill-rule="evenodd"
-                  d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z"
+                  d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z"
                   clip-rule="evenodd"
                 />
               </svg>
-            </a>
-            <button type="button" class="btn btn-glass" @click="emit('open-ai')">
-              <span class="ai-spark">✦</span>
-              Falar com Consultor IA
-            </button>
+              <input
+                v-model="termoRapido"
+                type="text"
+                placeholder="Buscar modelo, marca ou ano..."
+                aria-label="Buscar veículo"
+              />
+              <button type="submit" class="search-submit" aria-label="Buscar">Buscar</button>
+            </form>
+
+            <div class="hub-actions">
+              <a href="#estoque" class="btn btn-primary btn-sm">
+                Explorar Estoque
+                <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15">
+                  <path
+                    fill-rule="evenodd"
+                    d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </a>
+              <button type="button" class="btn btn-glass btn-sm" @click="emit('open-ai')">
+                <span class="ai-spark">✦</span>
+                Consultor IA
+              </button>
+            </div>
           </div>
 
-          <form class="hero-search" @submit.prevent="buscarAgora">
-            <svg class="search-icon" viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
-              <path
-                fill-rule="evenodd"
-                d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z"
-                clip-rule="evenodd"
-              />
-            </svg>
-            <input
-              v-model="termoRapido"
-              type="text"
-              placeholder="Busque modelo, marca ou ano..."
-              aria-label="Buscar veículo"
-            />
-            <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
-          </form>
-
-          <div class="quick-cats">
-            <span>Acesso direto:</span>
+          <div class="hub-cats">
             <button type="button" @click="irCategoria('CARRO')">Carros</button>
             <button type="button" @click="irCategoria('MOTO')">Motos</button>
             <button type="button" @click="irCategoria('UTILITARIO')">Utilitários 4x4</button>
           </div>
-        </div>
 
-        <div class="hero-stats">
-          <div class="stat-item">
-            <span class="stat-num font-mono-num">{{ contagemAnimada }}</span>
-            <span class="stat-label">Veículos prontos no pátio</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <span class="stat-num font-mono-num">{{ totalZeroKm }}</span>
-            <span class="stat-label">Unidades 0 km disponíveis</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <span class="stat-num font-mono-num">{{ formatCurrencyCompact(menorValor) }}</span>
-            <span class="stat-label">Opções a partir de</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <span class="stat-num font-mono-num">24h</span>
-            <span class="stat-label">Consultor IA em tempo real</span>
+          <div class="hub-stats">
+            <div class="stat-item">
+              <span class="stat-num font-mono-num">{{ contagemAnimada }}</span>
+              <span class="stat-label">No pátio</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-num font-mono-num">{{ totalZeroKm }}</span>
+              <span class="stat-label">Unidades 0 km</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-num font-mono-num">{{ formatCurrencyCompact(menorValor) }}</span>
+              <span class="stat-label">A partir de</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-num font-mono-num">24h</span>
+              <span class="stat-label">Consultor IA</span>
+            </div>
           </div>
         </div>
 
@@ -317,29 +318,39 @@ function irCategoria(cat) {
   color: #e2e8f0;
 }
 
-.command-dock {
+.hero-hub {
   width: 100%;
-  max-width: 600px;
-  padding: 18px 20px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--bg-glass);
+  max-width: 900px;
+  padding: 18px 22px 16px;
+  border-radius: 24px;
+  background: var(--bg-glass-strong);
   border: 1px solid var(--border-strong);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 13px;
+  gap: 14px;
   transition: background 0.6s ease, border-color 0.5s ease;
 }
 
-.hero-cta-row {
+.hub-top {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hub-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.hub-actions .btn {
+  white-space: nowrap;
+  height: 44px;
+  padding: 0 16px;
 }
 
 .ai-spark {
@@ -347,20 +358,22 @@ function irCategoria(cat) {
 }
 
 .hero-search {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 7px 6px 16px;
+  gap: 9px;
+  padding: 4px 5px 4px 15px;
   border-radius: 999px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  width: 100%;
+  border: 1px solid var(--border);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.5s ease;
 }
 
 .hero-search:focus-within {
   border-color: var(--brand-amber);
-  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
 }
 
 .search-icon {
@@ -374,7 +387,7 @@ function irCategoria(cat) {
   border: none;
   outline: none;
   color: var(--text);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   min-width: 0;
 }
 
@@ -382,70 +395,80 @@ function irCategoria(cat) {
   color: var(--text-muted);
 }
 
-.quick-cats {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
+.search-submit {
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: none;
+  background: var(--gradient-accent);
+  color: #ffffff;
   font-size: 0.8rem;
-  color: var(--text-muted);
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.2s ease, transform 0.2s ease;
 }
 
-.quick-cats button {
-  background: var(--bg);
+.search-submit:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.hub-cats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hub-cats button {
+  background: transparent;
   border: 1px solid var(--border);
   color: var(--text-secondary);
   padding: 5px 14px;
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 600;
+  cursor: pointer;
   transition: all 0.18s ease;
 }
 
-.quick-cats button:hover {
+.hub-cats button:hover {
   border-color: var(--brand-amber);
   color: var(--brand-navy);
   background: var(--brand-amber-soft);
   transform: translateY(-1px);
 }
 
-.hero-stats {
-  width: 100%;
+.hub-stats {
   display: grid;
   grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
   align-items: center;
-  gap: 18px;
-  padding: 20px 28px;
-  border-radius: var(--radius-lg);
-  background: var(--bg-glass-strong);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(18px);
-  box-shadow: var(--shadow-card);
-  transition: background 0.6s ease, border-color 0.5s ease;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 
 .stat-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .stat-num {
-  font-size: 1.65rem;
+  font-size: 1.38rem;
   font-weight: 800;
   color: var(--text);
   line-height: 1.15;
 }
 
 .stat-label {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
 .stat-divider {
   width: 1px;
-  height: 36px;
+  height: 30px;
   background: var(--border);
 }
 
@@ -514,10 +537,22 @@ function irCategoria(cat) {
     min-height: 96px;
   }
 
-  .hero-stats {
+  .hub-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hub-actions {
+    width: 100%;
+  }
+
+  .hub-actions .btn {
+    flex: 1;
+  }
+
+  .hub-stats {
     grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-    padding: 16px 18px;
+    gap: 12px 16px;
   }
 
   .stat-divider {
@@ -532,31 +567,23 @@ function irCategoria(cat) {
 }
 
 @media (max-width: 520px) {
-  .command-dock {
+  .hero-hub {
     padding: 14px 14px 13px;
+    border-radius: 20px;
   }
 
-  .hero-cta-row {
-    width: 100%;
-    gap: 8px;
+  .hub-actions .btn {
+    padding: 0 12px;
+    font-size: 0.8rem;
+    height: 40px;
   }
 
-  .hero-cta-row .btn {
-    padding: 10px 14px;
-    font-size: 0.82rem;
-    flex: 1;
-  }
-
-  .quick-cats {
+  .hub-cats {
     gap: 6px;
-    font-size: 0.74rem;
+    justify-content: center;
   }
 
-  .quick-cats span {
-    display: none;
-  }
-
-  .quick-cats button {
+  .hub-cats button {
     padding: 5px 12px;
     font-size: 0.74rem;
   }
