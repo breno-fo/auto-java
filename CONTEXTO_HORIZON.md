@@ -21,8 +21,13 @@ Horizon/
 ├── assets/
 │   ├── icons/ (horizonte-logo.svg, horizonte-logo.png)
 │   └── images/ (horizonte-banner.svg, horizonte-banner.png)
-├── frontend/                         # Portal Interno (Login, Gerente, Vendedor) — porta 5173
-├── frontend-vitrine/                 # Vitrine Pública Horizonte Veículos — porta 5174
+├── frontend/                         # Portal Interno Vue 3 (Login, Gerente, Vendedor) — porta 5173
+├── frontend-simples/                 # Fonte HTML + CSS + JS puro (gera versões Java e PHP do Netlify Drop)
+├── frontend-vitrine/                 # Vitrine Pública Turbinada Horizonte Veículos — porta 5174 (+ Vercel api/)
+├── netlify-drop/                     # 3 pastas prontas para arrastar no Netlify Drop:
+│   ├── 1-simples-java/               # Vitrine Simples + Portal (Backend em Java :8085)
+│   ├── 2-simples-php/                # Vitrine Simples + Portal (Backend em PHP :8086)
+│   └── 3-vitrine-java/               # Build estático da Vitrine Turbinada (Backend em Java :8085)
 │   ├── public/
 │   │   ├── assets/                   # Cópias da logo e banner oficiais + favicon.svg
 │   │   └── images/                   # cat-carro.jpg, cat-moto.jpg, cat-utilitario.jpg, hero-showroom.jpg
@@ -122,16 +127,19 @@ Horizon/
 
 ---
 
-## 6. Estado do Git, Scripts e Próximo Passo (Parte 2)
-- **Repositório GitHub:** `https://github.com/breno-fo/Horizon.git` (remote `origin` já atualizado em `.git/config`).
-- **Branch de trabalho:** `v2-frontend-test` (NÃO mexer na `main`).
-- **Instruções imediatas para o agente do novo chat em `Horizon`:**
-  1. Recompilar o backend Java (`Source/backend/src` → `Source/backend/out`) e subir o `ApiServer` na porta `8085` (com `GEMINI_API_KEY` ou `Source/.env`) + `frontend-vitrine` (`5174`), testando a IA ao vivo com `"oi"`, perguntas fora de tema e consultas de veículos para validar as melhorias de `GeminiService.java` e `AiChatDrawer.vue`.
-  2. Conferir `git status` e subir as alterações pendentes (`Source/rodar_windows.bat`, `COMO_COMPILAR_E_RODAR.txt`, `GeminiService.java`, `AiChatDrawer.vue`, `CONTEXTO_HORIZON.md`) para a branch `v2-frontend-test`.
-  3. Seguir para a **Parte 2** (revitalização da tela de Login e dashboards de Gerente e Vendedor em `frontend/`, porta `5173`).
+## 6. Divisão para Apresentação, Netlify Drop e Vercel (`v2-frontend-test`)
+- **Dois backends simultâneos compartilhando o mesmo MySQL (`Source/.env`):**
+  - **Java 21** na porta **`8085`** (`Source/rodar_windows.bat` / `EnvConfig.java` + `ApiServer.java` + `GeminiService.java`).
+  - **PHP 8.2+** na porta **`8086`** (`Source/rodar_php_windows.bat` / `Source/rodar_php_linux.sh` + `GeminiService.php` espelhado 100% com o Java).
+  - Para iniciar os dois juntos no Windows: `Source\rodar_tudo_windows.bat`.
+  - CORS liberado com `Access-Control-Allow-Origin: *` e `Access-Control-Allow-Private-Network: true`, permitindo que sites HTTPS do **Netlify Drop** e **Vercel** acessem os backends locais durante testes/apresentação.
+- **Três pacotes em `netlify-drop/` (gerados via `scripts/preparar_netlify_drop.ps1`):**
+  1. `netlify-drop/1-simples-java/` — Frontend simples HTML/CSS/JS com **`(Backend em Java)`** no `<title>` e no cabeçalho, conectado em `http://localhost:8085`.
+  2. `netlify-drop/2-simples-php/` — Frontend simples HTML/CSS/JS com **`(Backend em PHP)`** no `<title>` e no cabeçalho, conectado em `http://localhost:8086`.
+  3. `netlify-drop/3-vitrine-java/` — Build estático da vitrine bonita (`frontend-vitrine/`), conectada em `http://localhost:8085` (ou Vercel Serverless `/api/ai/chat` quando hospedada no Vercel com `GEMINI_API_KEY`).
 - **Regras do ambiente Windows 10/11 do usuário:**
   - PowerShell 5.1 bloqueia `npm.ps1` → usar sempre **`npm.cmd`** e separador **`;`** (não `&&`).
-  - JDK local fica em `Source\jdk-27\bin\javac.exe` e `java.exe`.
+  - JDK local fica em `Source\jdk-27\bin\javac.exe` e `java.exe`; PHP local em `C:\Program Files\XAMPP\php\php.exe`.
   - Sempre responder em **Português do Brasil**, de forma clara e com links `file:///`.
 
 ### Próxima Etapa — Parte 2 (`frontend/`, Porta `5173`)
