@@ -12,7 +12,12 @@ if exist "jdk-27\bin\javac.exe" (
 )
 
 echo [1/2] Compilando backend Java do projeto Horizon...
-dir /s /b "backend\src\*.java" > "%TEMP%\horizon_java_sources.txt"
+if exist "%TEMP%\horizon_java_sources.txt" del /q "%TEMP%\horizon_java_sources.txt"
+for /r "backend\src" %%f in (*.java) do (
+    set "P=%%~ff"
+    set "P=!P:\=/!"
+    echo "!P!">> "%TEMP%\horizon_java_sources.txt"
+)
 "%JAVAC_BIN%" -encoding UTF-8 -d backend\out @"%TEMP%\horizon_java_sources.txt"
 if errorlevel 1 (
     echo ERRO na compilacao! Verifique se o Java JDK 21+ esta instalado.

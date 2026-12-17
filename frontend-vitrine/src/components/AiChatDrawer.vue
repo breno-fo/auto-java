@@ -37,32 +37,62 @@ function scrollFim() {
 }
 
 function respostaFallbackClient(txt) {
-  const q = txt.toLowerCase()
+  const q = txt.toLowerCase().trim()
   const lista = props.veiculos
-  if (q.includes('moto')) {
-    const motos = lista.filter((v) => v.categoria === 'MOTO')
-    return motos.length
-      ? `Temos ${motos.length} moto(s) disponíveis: ${motos
-          .map((m) => `${m.modelo} (${m.ano} - ${formatCurrency(m.valor)})`)
-          .join(', ')}.`
-      : 'No momento não há motos disponíveis.'
+  if (!lista.length) {
+    return 'Olá! No momento estamos atualizando nosso estoque. Fale com a equipe pelo WhatsApp para atendimento imediato!'
   }
-  if (q.includes('barat') || q.includes('menor') || q.includes('acess')) {
+  if (/^(oi+|ol[aá]+|bom dia|boa tarde|boa noite|e\s*a[ií]|eae|tudo bem|td bem)[!?.\\s]*$/i.test(q)) {
+    return `Olá! Seja bem-vindo à Horizonte Veículos. Hoje temos ${lista.length} veículos disponíveis entre carros, motos e utilitários.\n\nPergunte sobre modelos 0 km, menor preço ou alguma marca como Honda, Toyota ou Volkswagen!`
+  }
+  const encontrados = lista.filter((v) => {
+    const marca = String(v.marca || '').toLowerCase()
+    const modelo = String(v.modelo || '').toLowerCase()
+    return (
+      (marca && q.includes(marca)) ||
+      (modelo && q.includes(modelo)) ||
+      q.includes(String(v.ano || '')) ||
+      modelo.split(/\s+/).some((tok) => tok.length >= 3 && q.includes(tok))
+    )
+  })
+  if (encontrados.length) {
+    return `Encontrei no estoque: ${encontrados
+      .slice(0, 4)
+      .map((v) => `${v.modelo} (${v.ano} - ${formatCurrency(v.valor)})`)
+      .join(', ')}.`
+  }
+  const querSeminovo = q.includes('seminov') || q.includes('usado')
+  const querNovo = !querSeminovo && (q.includes('0 km') || q.includes('0km') || q.includes('zero') || /\bnovo\b/.test(q))
+  let catAlvo = null
+  if (q.includes('moto')) catAlvo = 'MOTO'
+  else if (q.includes('utilit') || q.includes('picape') || q.includes('4x4') || q.includes('diesel')) catAlvo = 'UTILITARIO'
+  else if (q.includes('carro') || q.includes('sedan') || q.includes('hatch')) catAlvo = 'CARRO'
+
+  if (catAlvo || querNovo || querSeminovo) {
+    const filtrados = lista.filter((v) => {
+      if (catAlvo && v.categoria !== catAlvo) return false
+      if (querNovo && v.condicao !== 'NOVO') return false
+      if (querSeminovo && v.condicao === 'NOVO') return false
+      return true
+    })
+    const rotuloCat =
+      catAlvo === 'MOTO' ? 'moto(s)' : catAlvo === 'UTILITARIO' ? 'utilitário(s)' : catAlvo === 'CARRO' ? 'carro(s)' : 'modelo(s)'
+    const rotuloCond = querNovo ? ' 0 km' : querSeminovo ? ' seminovo(s)' : ''
+    return filtrados.length
+      ? `Temos ${filtrados.length} ${rotuloCat}${rotuloCond} disponíveis: ${filtrados
+          .slice(0, 4)
+          .map((v) => `${v.modelo} (${v.ano} - ${formatCurrency(v.valor)})`)
+          .join(', ')}.`
+      : `No momento não há ${rotuloCat}${rotuloCond} disponíveis.`
+  }
+  if (q.includes('barat') || q.includes('menor') || q.includes('acess') || q.includes('preço') || q.includes('preco')) {
     const ord = [...lista].sort((a, b) => a.valor - b.valor)
     const top = ord[0]
     return top
       ? `A opção mais acessível hoje é ${top.modelo} (${top.ano}) por ${formatCurrency(top.valor)}.`
       : 'Sem veículos disponíveis no momento.'
   }
-  if (q.includes('0 km') || q.includes('novo')) {
-    const novos = lista.filter((v) => v.condicao === 'NOVO')
-    return novos.length
-      ? `Temos ${novos.length} modelos 0 km: ${novos
-          .map((n) => `${n.modelo} (${formatCurrency(n.valor)})`)
-          .join(', ')}.`
-      : 'No momento não há modelos 0 km disponíveis.'
-  }
-  return `Temos ${lista.length} veículos disponíveis no pátio hoje. Pergunte sobre motos, 0 km, utilitários ou menor preço!`
+  return `Sou o Consultor da Horizonte Veículos e ajudo você a consultar nossos ${lista.length} veículos em estoque.\n\nExperimente perguntar: "Qual o valor do ${lista[0].modelo}?" ou "Quais carros e motos 0 km vocês têm?".`
 }
 
 async function enviar(textoDireto = '') {
