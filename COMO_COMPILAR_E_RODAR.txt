@@ -3,24 +3,131 @@ PROJETO HORIZON (HORIZONTE VEICULOS) — COMO COMPILAR E RODAR
 ========================================================================
 
 REQUISITOS GERAIS:
-- Java JDK 21 ou superior
+- Git
+- Java JDK 21 ou superior (com javac)
 - MySQL ou MariaDB rodando na porta 3306 com o banco importado:
-  Arquivo SQL: Source\conserc_db.sql
+  Arquivo SQL: Source/conserc_db.sql
 - Node.js 18+ e npm (para os frontends Vue.js)
 - Chave da API do Google AI Studio (GEMINI_API_KEY) para o Consultor IA
 
 
 ========================================================================
-1. WINDOWS 10 — MAQUINA DA ESCOLA (APOS CLONAR DO GIT)
+1. LINUX (GUIA COMPLETO PARA O NOTEBOOK LINUX)
+========================================================================
+
+--- Passo 1: Instalar dependencias basicas (escolha sua distro) ---
+
+   [Ubuntu / Debian / Linux Mint / Pop!_OS]
+   sudo apt update
+   sudo apt install -y git openjdk-21-jdk mariadb-server nodejs npm
+
+   [Fedora]
+   sudo dnf install -y git java-21-openjdk-devel mariadb-server nodejs npm
+
+   [Arch Linux / Manjaro]
+   sudo pacman -S --needed git jdk21-openjdk mariadb nodejs npm
+
+   Confira se tudo instalou corretamente:
+   java -version
+   javac -version
+   node -v
+   npm -v
+
+--- Passo 2: Clonar o projeto na branch ativa (v2-frontend-test) ---
+   git clone -b v2-frontend-test https://github.com/breno-fo/Horizon.git
+   cd Horizon
+
+   (Se ja tiver clonado antes, apenas atualize:)
+   git checkout v2-frontend-test
+   git pull origin v2-frontend-test
+
+--- Passo 3: Iniciar e configurar o MariaDB / MySQL ---
+   1. Inicie e habilite o servico do banco:
+      sudo systemctl enable --now mariadb
+      (No Arch antes da 1a vez, se necessario:
+       sudo mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
+       sudo systemctl enable --now mariadb)
+
+   2. Crie o banco "conserc_db" e importe o SQL:
+      sudo mysql -e "CREATE DATABASE IF NOT EXISTS conserc_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+      sudo mysql conserc_db < Source/conserc_db.sql
+
+   3. IMPORTANTE (Ubuntu/Debian/Mint):
+      Por padrao, o usuario "root" do MariaDB usa o plugin auth_socket e
+      so aceita login via "sudo mysql". O Java (JDBC) nao usa sudo, entao
+      pode dar erro: "Access denied for user 'root'@'localhost'".
+
+      Para liberar o acesso ao Java/JDBC, escolha UMA das opcoes abaixo:
+
+      Opcao A (recomendada — criar usuario dedicado para o projeto):
+      sudo mysql -e "CREATE USER IF NOT EXISTS 'horizon'@'localhost' IDENTIFIED BY 'horizon123';"
+      sudo mysql -e "GRANT ALL PRIVILEGES ON conserc_db.* TO 'horizon'@'localhost'; FLUSH PRIVILEGES;"
+      (Depois exporte AUTOJAVA_DB_USER="horizon" e AUTOJAVA_DB_PASS="horizon123")
+
+      Opcao B (deixar root acessivel com senha vazia no localhost):
+      sudo mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWORD(''); FLUSH PRIVILEGES;"
+
+--- Passo 4: Compilar e rodar o Backend Java (porta 8085) ---
+   Forma rapida com o script pronto:
+
+   1. De permissao de execucao na primeira vez:
+      chmod +x Source/rodar_linux.sh
+
+   2. Exporte as variaveis e rode:
+      export GEMINI_API_KEY="SUA_CHAVE_DO_GEMINI_AQUI"
+      ./Source/rodar_linux.sh
+
+   (Se usou a Opcao A de usuario no MariaDB, exporte tambem:)
+      export AUTOJAVA_DB_USER="horizon"
+      export AUTOJAVA_DB_PASS="horizon123"
+      export GEMINI_API_KEY="SUA_CHAVE_DO_GEMINI_AQUI"
+      ./Source/rodar_linux.sh
+
+   --- Alternativa manual (se preferir compilar passo a passo) ---
+   Nota: No Linux o separador do classpath (-cp) eh ":" (dois pontos)!
+      cd Source
+      mkdir -p backend/out
+      javac -encoding UTF-8 -d backend/out $(find backend/src -name "*.java")
+      export AUTOJAVA_PORT="8085"
+      export AUTOJAVA_DB_URL="jdbc:mysql://localhost:3306/conserc_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo"
+      export AUTOJAVA_DB_USER="root"
+      export AUTOJAVA_DB_PASS=""
+      export GEMINI_API_KEY="SUA_CHAVE_DO_GEMINI_AQUI"
+      java -cp "backend/out:lib/mysql-connector-j-9.1.0.jar" autojava.ApiServer
+
+--- Passo 5: Rodar a Vitrine do Cliente (porta 5174) ---
+   Abra OUTRO terminal na raiz do projeto:
+      cd frontend-vitrine
+      npm install
+      npm run dev
+
+   Acesse no navegador: http://localhost:5174/
+
+--- Passo 6: Rodar o Portal Interno — Login / Gerente / Vendedor (porta 5173) ---
+   Abra OUTRO terminal na raiz do projeto:
+      cd frontend
+      npm install
+      npm run dev
+
+   Acesse no navegador: http://localhost:5173/
+
+--- Passo 7: Teste rapido e solucao de problemas ---
+   - Testar se a API Java respondeu:
+     curl http://localhost:8085/api/public/veiculos
+   - Se a porta 8085 ja estiver ocupada:
+     lsof -i :8085
+     kill -9 <PID>
+   - Se o "npm install" ou "vite" falhar por versao antiga do Node no apt:
+     Instale o Node 20 LTS via nvm (https://github.com/nvm-sh/nvm) ou NodeSource.
+
+
+========================================================================
+2. WINDOWS 10 — MAQUINA DA ESCOLA (APOS CLONAR DO GIT)
 ========================================================================
 
 --- Passo 1: Clonar o projeto na branch v2-frontend-test ---
    git clone -b v2-frontend-test https://github.com/breno-fo/Horizon.git
    cd Horizon
-
-   (Obs.: se o repositorio ainda estiver com o link antigo no Git, use:
-    git clone -b v2-frontend-test https://github.com/breno-fo/auto-java.git Horizon
-    cd Horizon)
 
 --- Passo 2: Conferir ferramentas instaladas na maquina da escola ---
    Abra o Prompt de Comando (CMD) ou PowerShell e teste:
@@ -67,7 +174,7 @@ REQUISITOS GERAIS:
 
 
 ========================================================================
-2. WINDOWS (ESTE COMPUTADOR — USANDO O JDK 27 LOCAL EM Source\jdk-27)
+3. WINDOWS (MAQUINA LOCAL ANTERIOR — USANDO JDK 27 EM Source\jdk-27)
 ========================================================================
 
 1. Entre na pasta Source pelo PowerShell:
@@ -87,52 +194,3 @@ REQUISITOS GERAIS:
 4. Frontends (em terminais separados, dentro de Horizon\frontend-vitrine e Horizon\frontend):
    npm.cmd install
    npm.cmd run dev
-
-
-========================================================================
-3. LINUX (Ubuntu / Debian / Arch / etc. — Terminal Bash)
-========================================================================
-
---- A) Instalar dependencias basicas (se ainda nao tiver) ---
-   sudo apt update
-   sudo apt install -y openjdk-21-jdk nodejs npm mysql-server
-
---- B) Importar o banco de dados (primeira vez) ---
-   mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS conserc_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-   mysql -u root -p conserc_db < Source/conserc_db.sql
-
---- C) Compilar e rodar o Backend Java (porta 8085) ---
-   Nota: No Linux o separador do classpath (-cp) eh ":" (dois pontos) e nao ";"!
-
-   1. Entre na pasta Source:
-      cd Source
-
-   2. Compile os arquivos .java:
-      mkdir -p backend/out
-      javac -encoding UTF-8 -d backend/out $(find backend/src -name "*.java")
-
-   3. Inicie o servidor Java:
-      export AUTOJAVA_PORT="8085"
-      export AUTOJAVA_DB_URL="jdbc:mysql://localhost:3306/conserc_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo"
-      export AUTOJAVA_DB_USER="root"
-      export AUTOJAVA_DB_PASS=""
-      export GEMINI_API_KEY="SUA_CHAVE_DO_GEMINI_AQUI"
-
-      java -cp "backend/out:lib/mysql-connector-j-9.1.0.jar" autojava.ApiServer
-
-   (Dica: voce tambem pode rodar tudo direto com o script pronto:
-    GEMINI_API_KEY="SUA_CHAVE" ./Source/rodar_linux.sh)
-
---- D) Rodar a Vitrine do Cliente (porta 5174) ---
-   cd frontend-vitrine
-   npm install
-   npm run dev
-
-   Acesse: http://localhost:5174/
-
---- E) Rodar o Portal Interno (porta 5173) ---
-   cd frontend
-   npm install
-   npm run dev
-
-   Acesse: http://localhost:5173/
