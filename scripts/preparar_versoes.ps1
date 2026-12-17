@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $SimplesSrc = Join-Path $Root "frontend-simples"
 $SimplesImg = Join-Path $SimplesSrc "img"
-$DropRoot = Join-Path $Root "netlify-drop"
+$VersoesRoot = Join-Path $Root "versoes"
 $VitrineRoot = Join-Path $Root "frontend-vitrine"
 
 Write-Host "[1/4] Garantindo imagens em frontend-simples/img..."
@@ -16,13 +16,13 @@ foreach ($img in @("cat-carro.jpg", "cat-moto.jpg", "cat-utilitario.jpg")) {
     }
 }
 
-Write-Host "[2/4] Gerando netlify-drop/1-simples-java..."
-$JavaDir = Join-Path $DropRoot "1-simples-java"
+Write-Host "[2/4] Gerando versoes/1-simples-java..."
+$JavaDir = Join-Path $VersoesRoot "1-simples-java"
 if (Test-Path $JavaDir) { Remove-Item -Recurse -Force $JavaDir }
 Copy-Item -Recurse -Force $SimplesSrc $JavaDir
 
-Write-Host "[3/4] Gerando netlify-drop/2-simples-php..."
-$PhpDir = Join-Path $DropRoot "2-simples-php"
+Write-Host "[3/4] Gerando versoes/2-simples-php..."
+$PhpDir = Join-Path $VersoesRoot "2-simples-php"
 if (Test-Path $PhpDir) { Remove-Item -Recurse -Force $PhpDir }
 Copy-Item -Recurse -Force $SimplesSrc $PhpDir
 
@@ -43,7 +43,7 @@ window.HORIZON_CONFIG = {
 "@
 [System.IO.File]::WriteAllText((Join-Path $PhpDir "js\config.js"), $PhpConfig, (New-Object System.Text.UTF8Encoding($false)))
 
-Write-Host "[4/4] Compilando e copiando netlify-drop/3-vitrine-java..."
+Write-Host "[4/4] Compilando e copiando versoes/3-vitrine-java..."
 Push-Location $VitrineRoot
 & npm.cmd run build
 if ($LASTEXITCODE -ne 0) {
@@ -52,8 +52,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 Pop-Location
 
-$VitrineDrop = Join-Path $DropRoot "3-vitrine-java"
-if (Test-Path $VitrineDrop) { Remove-Item -Recurse -Force $VitrineDrop }
-Copy-Item -Recurse -Force (Join-Path $VitrineRoot "dist") $VitrineDrop
+$VitrineOut = Join-Path $VersoesRoot "3-vitrine-java"
+if (Test-Path $VitrineOut) { Remove-Item -Recurse -Force $VitrineOut }
+Copy-Item -Recurse -Force (Join-Path $VitrineRoot "dist") $VitrineOut
 
-Write-Host "Pronto! Pastas geradas em: $DropRoot"
+Write-Host "Pronto! Pastas geradas em: $VersoesRoot"

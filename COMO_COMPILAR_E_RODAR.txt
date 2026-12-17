@@ -197,21 +197,29 @@ REQUISITOS GERAIS:
 
 
 ========================================================================
-4. RODAR JAVA (8085) + PHP (8086) JUNTOS & NETLIFY DROP / VERCEL
+4. RODAR AS 3 PAGINAS SEPARADAS LOCALMENTE (LINUX & WINDOWS)
 ========================================================================
 
-1. Copie "Source\.env.example" para "Source\.env" (nunca suba no Git!) e
-   preencha sua GEMINI_API_KEY e o banco desejado (conserc_db ou conserc_db_v2).
-2. Para iniciar os dois backends juntos no Windows (Java :8085 + PHP :8086):
-   Execute: Source\rodar_tudo_windows.bat
-   (Ou rode separado: Source\rodar_windows.bat e Source\rodar_php_windows.bat)
-3. Pastas prontas para arrastar no Netlify Drop (netlify-drop\):
-   - netlify-drop\1-simples-java\ -> Frontend simples (Backend em Java)
-   - netlify-drop\2-simples-php\  -> Frontend simples (Backend em PHP)
-   - netlify-drop\3-vitrine-java\ -> Vitrine bonita (Backend em Java)
-   Para regerar as 3 pastas apos alteracoes:
-   powershell -ExecutionPolicy Bypass -File scripts\preparar_netlify_drop.ps1
-4. Para subir a vitrine bonita no Vercel:
-   - Defina "frontend-vitrine" como Root Directory no Vercel.
-   - Cadastre GEMINI_API_KEY em Environment Variables (a API serverless em
-     frontend-vitrine\api\ai\chat.js atende /api/ai/chat com seguranca).
+As 3 paginas ficam organizadas em "versoes\":
+- versoes/1-simples-java/ -> Frontend Simples (Backend em Java :8085) -> porta 5175
+- versoes/2-simples-php/  -> Frontend Simples (Backend em PHP :8086)  -> porta 5176
+- versoes/3-vitrine-java/ -> Vitrine Bonita Vue 3 (Backend em Java :8085) -> porta 5174
+
+--- No Linux (1 comando por pagina, rodando uma de cada vez) ---
+1. Copie Source/.env.example para Source/.env e configure banco + GEMINI_API_KEY:
+   cp Source/.env.example Source/.env
+2. De permissao aos scripts na 1a vez:
+   chmod +x rodar_versao_linux.sh Source/rodar_linux.sh Source/rodar_php_linux.sh scripts/preparar_versoes.sh
+3. Execute a pagina desejada:
+   ./rodar_versao_linux.sh 1   # Simples (Backend em Java)
+   ./rodar_versao_linux.sh 2   # Simples (Backend em PHP)
+   ./rodar_versao_linux.sh 3   # Vitrine Bonita (Backend em Java)
+4. Se editar frontend-simples/ ou frontend-vitrine/, regere versoes/:
+   ./scripts/preparar_versoes.sh
+
+--- No Windows ---
+1. Copie Source\.env.example para Source\.env.
+2. Suba Java (:8085) e PHP (:8086) juntos com:
+   Source\rodar_tudo_windows.bat
+3. Para regerar versoes\ no Windows:
+   powershell -ExecutionPolicy Bypass -File scripts\preparar_versoes.ps1

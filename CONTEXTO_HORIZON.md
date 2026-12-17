@@ -22,12 +22,8 @@ Horizon/
 │   ├── icons/ (horizonte-logo.svg, horizonte-logo.png)
 │   └── images/ (horizonte-banner.svg, horizonte-banner.png)
 ├── frontend/                         # Portal Interno Vue 3 (Login, Gerente, Vendedor) — porta 5173
-├── frontend-simples/                 # Fonte HTML + CSS + JS puro (gera versões Java e PHP do Netlify Drop)
+├── frontend-simples/                 # Fonte HTML + CSS + JS puro (gera 1-simples-java e 2-simples-php)
 ├── frontend-vitrine/                 # Vitrine Pública Turbinada Horizonte Veículos — porta 5174 (+ Vercel api/)
-├── netlify-drop/                     # 3 pastas prontas para arrastar no Netlify Drop:
-│   ├── 1-simples-java/               # Vitrine Simples + Portal (Backend em Java :8085)
-│   ├── 2-simples-php/                # Vitrine Simples + Portal (Backend em PHP :8086)
-│   └── 3-vitrine-java/               # Build estático da Vitrine Turbinada (Backend em Java :8085)
 │   ├── public/
 │   │   ├── assets/                   # Cópias da logo e banner oficiais + favicon.svg
 │   │   └── images/                   # cat-carro.jpg, cat-moto.jpg, cat-utilitario.jpg, hero-showroom.jpg
@@ -39,39 +35,51 @@ Horizon/
 │   │   ├── utils/formatters.js       # Moeda, km, WhatsApp, simulador de parcelas
 │   │   └── components/
 │   │       ├── NavbarHeader.vue      # Barra fixa, menu mobile dark/light, botão Sol <-> Lua
-│   │       ├── HeroShowroom.vue      # Monumento HORIZONTE, dock de busca, KPIs
+│   │       ├── HeroShowroom.vue      # Monumento HORIZONTE, hub unificado, KPIs
 │   │       ├── HorizonDesertScene.vue# Cenário Monument Valley / Rota 163, órbita Sol<->Lua, faróis + faixas retrorrefletivas
 │   │       ├── HorizonteLogo.vue     # Logo H adaptativa (platina + aura celeste + reflexo cromado no modo escuro)
-│   │       ├── CategoryShowcase.vue  # 01 · Nossas Linhas (Carros, Motos, Utilitários)
+│   │       ├── AiRobotIcon.vue       # Mascote robô R5-E ajustado da IA Assistente
+│   │       ├── WhatsAppIcon.vue      # Logo oficial do WhatsApp
+│   │       ├── CategoryShowcase.vue  # Nossas Linhas (Carros, Motos, Utilitários)
 │   │       ├── BrandMarquee.vue      # Faixa de marcas
 │   │       ├── VehicleCard.vue       # Card de veículo com spotlight e botão + Comparar
 │   │       ├── VehicleDetailModal.vue# Modal com specs, nota LGPD e simulador de financiamento
 │   │       ├── CompareModal.vue      # Comparativo lado a lado (até 3 veículos)
-│   │       ├── AiSpotlightSection.vue# 04 · Seção Consultor Virtual IA com prompts prontos
+│   │       ├── AiSpotlightSection.vue# Seção Consultor Virtual IA com prompts prontos
 │   │       └── AiChatDrawer.vue      # Drawer flutuante do Consultor IA (POST /api/ai/chat)
 │   └── vite.config.js                # Proxy /api -> http://localhost:8085
+├── versoes/                          # 3 pastas prontas para rodar localmente (1 por vez ou em paralelo)
+│   ├── 1-simples-java/               # Vitrine Simples + Portal (Backend em Java :8085) -> :5175
+│   ├── 2-simples-php/                # Vitrine Simples + Portal (Backend em PHP :8086)  -> :5176
+│   └── 3-vitrine-java/               # Build estático da Vitrine Turbinada (Backend em Java :8085) -> :5174
 ├── scripts/
+│   ├── preparar_versoes.sh           # Sincroniza versoes/ no Linux
+│   ├── preparar_versoes.ps1          # Sincroniza versoes/ no Windows
 │   ├── gravar_trailer_mobile.py      # Gera trailer 9:16 (1080x1920) via Playwright CDP + FFmpeg
 │   └── gravar_trailer_desktop.py     # Gera trailer 16:9 (1920x1080) via Playwright CDP + FFmpeg
+├── rodar_versao_linux.sh             # Script único no Linux: ./rodar_versao_linux.sh 1 | 2 | 3
 ├── Source/
 │   ├── backend/
 │   │   ├── src/autojava/
 │   │   │   ├── ApiServer.java        # Servidor HTTP Java 21 (porta 8085)
 │   │   │   ├── dao/AutoJavaDao.java  # JDBC + queries SQL + modo memória fallback
 │   │   │   ├── model/                # Funcionario, Gerente, Vendedor, Veiculo, etc.
+│   │   │   ├── util/EnvConfig.java   # Loader unificado de Source/.env
 │   │   │   └── service/GeminiService.java # Integração Gemini API + System Prompt + RAG
 │   │   └── out/                      # Bytecode compilado (.class, ignorado no Git)
-│   ├── backend-php/                  # Espelho em PHP 8.3 + .env.example
+│   ├── backend-php/                  # Espelho em PHP 8+ (porta 8086, lê Source/.env)
+│   ├── .env.example                  # Template de configuração compartilhado (Java + PHP)
 │   ├── jdk-27/                       # JDK 27 local no Windows (ignorado no Git)
 │   ├── lib/mysql-connector-j-9.1.0.jar # Driver JDBC (versionado no Git para Windows e Linux)
 │   ├── conserc_db.sql                # Schema + seeds do banco
-│   ├── rodar_windows.bat             # Compila e sobe ApiServer no Windows (suporta espaços no caminho)
-│   └── rodar_linux.sh                # Compila e sobe ApiServer no Linux (LF, +x)
-├── COMO_COMPILAR_E_RODAR.txt         # Guia completo: Windows 10 (escola), Windows local e Linux
+│   ├── rodar_windows.bat             # Compila e sobe ApiServer (Java :8085) no Windows
+│   ├── rodar_php_windows.bat         # Sobe API PHP (:8086) no Windows
+│   ├── rodar_tudo_windows.bat        # Sobe Java (:8085) + PHP (:8086) juntos no Windows
+│   ├── rodar_linux.sh                # Compila e sobe ApiServer (Java :8085) no Linux (LF, +x)
+│   └── rodar_php_linux.sh            # Sobe API PHP (:8086) no Linux (LF, +x)
+├── COMO_COMPILAR_E_RODAR.txt         # Guia completo: Linux, Windows 10 (escola) e Windows local
 ├── CONTEXTO_HORIZON.md               # Este arquivo de documentação e handoff
-├── README.md
-├── horizonte_veiculos_trailer_mobile.mp4
-└── horizonte_veiculos_trailer_desktop.mp4
+└── README.md                         # Guia principal e instruções diretas para o agente no GitHub
 ```
 
 ---
@@ -127,20 +135,25 @@ Horizon/
 
 ---
 
-## 6. Divisão para Apresentação, Netlify Drop e Vercel (`v2-frontend-test`)
-- **Dois backends simultâneos compartilhando o mesmo MySQL (`Source/.env`):**
-  - **Java 21** na porta **`8085`** (`Source/rodar_windows.bat` / `EnvConfig.java` + `ApiServer.java` + `GeminiService.java`).
-  - **PHP 8.2+** na porta **`8086`** (`Source/rodar_php_windows.bat` / `Source/rodar_php_linux.sh` + `GeminiService.php` espelhado 100% com o Java).
-  - Para iniciar os dois juntos no Windows: `Source\rodar_tudo_windows.bat`.
-  - CORS liberado com `Access-Control-Allow-Origin: *` e `Access-Control-Allow-Private-Network: true`, permitindo que sites HTTPS do **Netlify Drop** e **Vercel** acessem os backends locais durante testes/apresentação.
-- **Três pacotes em `netlify-drop/` (gerados via `scripts/preparar_netlify_drop.ps1`):**
-  1. `netlify-drop/1-simples-java/` — Frontend simples HTML/CSS/JS com **`(Backend em Java)`** no `<title>` e no cabeçalho, conectado em `http://localhost:8085`.
-  2. `netlify-drop/2-simples-php/` — Frontend simples HTML/CSS/JS com **`(Backend em PHP)`** no `<title>` e no cabeçalho, conectado em `http://localhost:8086`.
-  3. `netlify-drop/3-vitrine-java/` — Build estático da vitrine bonita (`frontend-vitrine/`), conectada em `http://localhost:8085` (ou Vercel Serverless `/api/ai/chat` quando hospedada no Vercel com `GEMINI_API_KEY`).
-- **Regras do ambiente Windows 10/11 do usuário:**
-  - PowerShell 5.1 bloqueia `npm.ps1` → usar sempre **`npm.cmd`** e separador **`;`** (não `&&`).
-  - JDK local fica em `Source\jdk-27\bin\javac.exe` e `java.exe`; PHP local em `C:\Program Files\XAMPP\php\php.exe`.
+## 6. Execução Local no Linux (3 Páginas Separadas) & Guia para o Agente (`v2-frontend-test`)
+- **Repositório GitHub:** `https://github.com/breno-fo/horizon.git` (branch ativa: **`v2-frontend-test`** — NÃO alterar `main`).
+- **Dois backends compartilhando o mesmo MySQL (`Source/.env`):**
+  - **Java 21** na porta **`8085`** (`Source/rodar_linux.sh` / `EnvConfig.java` + `ApiServer.java` + `GeminiService.java`).
+  - **PHP 8+** na porta **`8086`** (`Source/rodar_php_linux.sh` + `GeminiService.php` espelhado 100% com o Java).
+  - Ambos os backends leem `Source/.env` (copiado de `Source/.env.example`) e já possuem `CORS` + `Access-Control-Allow-Private-Network: true`.
+- **Três páginas separadas em `versoes/` (para rodar uma de cada vez localmente no Linux):**
+  1. `versoes/1-simples-java/` — Frontend simples HTML/CSS/JS com **`(Backend em Java)`** no `<title>` e no cabeçalho, conectado em `http://localhost:8085`.
+  2. `versoes/2-simples-php/` — Frontend simples HTML/CSS/JS com **`(Backend em PHP)`** no `<title>` e no cabeçalho, conectado em `http://localhost:8086`.
+  3. `versoes/3-vitrine-java/` *(e `frontend-vitrine/`)* — Vitrine turbinada Vue 3 conectada em `http://localhost:8085` (e pronta com `api/ai/chat.js` caso o usuário suba no Vercel futuramente).
+- **Passo a passo direto para o agente que abrir o projeto no Linux:**
+  1. Confirmar branch `v2-frontend-test` e verificar dependências (`java`, `javac`, `php` com `pdo_mysql`/`mbstring`/`openssl`, `mariadb`, `python3`, `node`/`npm`).
+  2. Garantir que o serviço `mariadb` está ativo, importar `Source/conserc_db.sql` no banco `conserc_db` e liberar o usuário MySQL para JDBC/PDO (evitar erro de `auth_socket` do `root` no Debian/Ubuntu/KeeP-OS).
+  3. Copiar `Source/.env.example` para `Source/.env`, configurar usuário/senha do banco e conferir se o usuário deseja informar a `GEMINI_API_KEY`.
+  4. Executar uma página por vez com `./rodar_versao_linux.sh 1` (Simples Java `:5175`), `./rodar_versao_linux.sh 2` (Simples PHP `:5176`) ou `./rodar_versao_linux.sh 3` (Vitrine Bonita `:5174`).
+  5. Ao alterar `frontend-simples/` ou `frontend-vitrine/`, rodar `./scripts/preparar_versoes.sh` para manter `versoes/` atualizada antes de commitar.
+- **Preferências do usuário:**
   - Sempre responder em **Português do Brasil**, de forma clara e com links `file:///`.
+  - Commitar cada alteração validada na branch `v2-frontend-test`.
 
 ### Próxima Etapa — Parte 2 (`frontend/`, Porta `5173`)
 - Revitalizar o **Portal Interno** mantendo a mesma identidade oficial **Horizonte Veículos**:
