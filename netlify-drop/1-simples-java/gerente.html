@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel do Gerente | Horizonte Veículos (Backend em Java)</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Barra Superior -->
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <div class="brand-logo">H</div>
+      <div>
+        <span class="brand-name">Horizonte Veículos <span data-backend-label>(Backend em Java)</span></span>
+        <span class="brand-sub">Portal Interno · Olá, <span id="usuarioLogadoNome">Gerente</span></span>
+      </div>
+    </a>
+    <div class="topbar-right">
+      <span id="apiStatusPill" class="api-status-pill">Conectando...</span>
+      <span class="role-badge gerente">Perfil: Gerente</span>
+      <a href="index.html" class="btn btn-outline btn-sm">Vitrine</a>
+      <button type="button" class="btn btn-outline btn-sm" onclick="sairSistema()">Sair</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Painel do Gerente <span data-backend-label>(Backend em Java)</span></h1>
+      <p>Controle completo conectado diretamente ao banco de dados: cadastre, edite e exclua veículos, clientes e equipe.</p>
+    </div>
+
+    <div id="feedbackBanner" class="feedback-banner"></div>
+
+    <!-- Resumo -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Veículos no Estoque</div>
+        <div class="stat-value" id="totalVeiculos">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Clientes Cadastrados</div>
+        <div class="stat-value" id="totalClientes">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Funcionários Ativos</div>
+        <div class="stat-value" id="totalVendedores">0</div>
+      </div>
+    </section>
+
+    <!-- Navegação por Abas -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="abrirAba('veiculos', this)">Veículos</button>
+      <button class="tab-btn" onclick="abrirAba('clientes', this)">Clientes</button>
+      <button class="tab-btn" onclick="abrirAba('vendedores', this)">Equipe</button>
+    </div>
+
+    <!-- ABA 1: VEÍCULOS -->
+    <div id="aba-veiculos" class="tab-panel active">
+      <section class="card">
+        <div class="card-title">
+          <h2 id="tituloFormVeiculo">Cadastrar Novo Veículo</h2>
+        </div>
+        <form id="formVeiculo">
+          <input type="hidden" id="vEditId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="vMarca">Marca</label>
+              <input type="text" id="vMarca" placeholder="Ex: Honda" required />
+            </div>
+            <div class="form-group">
+              <label for="vModelo">Modelo</label>
+              <input type="text" id="vModelo" placeholder="Ex: Honda Civic EXL" required />
+            </div>
+            <div class="form-group">
+              <label for="vCategoria">Categoria</label>
+              <select id="vCategoria">
+                <option value="carro">Carro</option>
+                <option value="moto">Moto</option>
+                <option value="utilitario">Utilitário</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="vCondicao">Condição</label>
+              <select id="vCondicao">
+                <option value="seminovo">Seminovo</option>
+                <option value="novo">0 km (Novo)</option>
+                <option value="usado">Usado</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="vAno">Ano</label>
+              <input type="number" id="vAno" placeholder="2025" min="1980" max="2030" required />
+            </div>
+            <div class="form-group">
+              <label for="vChassi">Chassi (17 caracteres)</label>
+              <div class="input-inline">
+                <input type="text" id="vChassi" placeholder="Ex: 9BRB29BE0S2059999" maxlength="17" required />
+                <button type="button" class="btn btn-outline btn-sm" onclick="gerarChassiAleatorio()" title="Gerar chassi válido de 17 caracteres">Gerar</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="vPotencia">Potência</label>
+              <input type="text" id="vPotencia" placeholder="Ex: 155 cv (2.0)" required />
+            </div>
+            <div class="form-group">
+              <label for="vKm">Quilometragem (KM)</label>
+              <input type="text" id="vKm" placeholder="Ex: 0 ou 24500" required />
+            </div>
+            <div class="form-group">
+              <label for="vValor">Valor (R$)</label>
+              <input type="text" id="vValor" placeholder="Ex: 132900" required />
+            </div>
+            <div class="form-group">
+              <label for="vStatus">Status</label>
+              <select id="vStatus">
+                <option value="disponivel">Disponível</option>
+                <option value="reservado">Reservado</option>
+                <option value="vendido">Vendido</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="btnSalvarVeiculo" class="btn btn-primary">+ Adicionar Veículo</button>
+            <button type="button" id="btnCancelarEdicao" class="btn btn-outline" style="display:none" onclick="cancelarEdicaoVeiculo()">Cancelar Edição</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>Estoque Atual no Banco de Dados</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Veículo</th>
+                <th>Categoria</th>
+                <th>Ano</th>
+                <th>Potência / KM</th>
+                <th>Valor</th>
+                <th>Status</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaVeiculos"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ABA 2: CLIENTES -->
+    <div id="aba-clientes" class="tab-panel">
+      <section class="card">
+        <div class="card-title">
+          <h2>Cadastrar Novo Cliente</h2>
+        </div>
+        <form id="formCliente">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="cNome">Nome Completo</label>
+              <input type="text" id="cNome" placeholder="Ex: João Pedro Alves" required />
+            </div>
+            <div class="form-group">
+              <label for="cNumero">Telefone com DDD</label>
+              <input type="text" id="cNumero" placeholder="(91) 99999-0000" required />
+            </div>
+            <div class="form-group">
+              <label for="cCpf">CPF</label>
+              <input type="text" id="cCpf" placeholder="000.000.000-00" />
+            </div>
+            <div class="form-group">
+              <label for="cEmail">E-mail</label>
+              <input type="email" id="cEmail" placeholder="cliente@email.com" />
+            </div>
+            <div class="form-group">
+              <label for="cSituacao">Situação</label>
+              <select id="cSituacao">
+                <option value="cliente_novo">Novo</option>
+                <option value="cliente_reserva">Em Reserva</option>
+                <option value="cliente_comprou">Comprou</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cNota">Nota de Atendimento Inicial</label>
+              <input type="text" id="cNota" placeholder="Ex: Interessado no Corolla 2025" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">+ Adicionar Cliente</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>Clientes Cadastrados</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>CPF</th>
+                <th>Situação</th>
+                <th>Atendimento</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaClientes"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ABA 3: EQUIPE -->
+    <div id="aba-vendedores" class="tab-panel">
+      <section class="card">
+        <div class="card-title">
+          <h2>Cadastrar Novo Vendedor</h2>
+        </div>
+        <form id="formVendedor">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fNome">Nome do Vendedor</label>
+              <input type="text" id="fNome" placeholder="Ex: Marcos Oliveira" required />
+            </div>
+            <div class="form-group">
+              <label for="fUsuario">Usuário de Acesso</label>
+              <input type="text" id="fUsuario" placeholder="Ex: marcos" required />
+            </div>
+            <div class="form-group">
+              <label for="fEmail">E-mail</label>
+              <input type="email" id="fEmail" placeholder="marcos@horizonte.com.br" />
+            </div>
+            <div class="form-group">
+              <label for="fSenha">Senha (mín. 6 caracteres)</label>
+              <input type="password" id="fSenha" placeholder="Digite a senha" minlength="6" required />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">+ Adicionar Vendedor</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>Equipe Cadastrada</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Usuário</th>
+                <th>E-mail</th>
+                <th>Perfil</th>
+                <th>Status</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaVendedores"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal: Histórico de Atendimento -->
+  <div id="modalAtendimento" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalAtendimentoTitulo">Histórico de Atendimento</h3>
+        <button class="btn btn-sm btn-outline" onclick="fecharModal('modalAtendimento')">Fechar</button>
+      </div>
+      <div id="modalAtendimentoBody"></div>
+      <form onsubmit="salvarNovoAtendimento(event)" style="margin-top:12px;display:flex;gap:8px;">
+        <input type="text" id="novaNotaAtendimento" placeholder="Nova anotação de atendimento..." style="flex:1;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;" required />
+        <button type="submit" class="btn btn-primary btn-sm">Registrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Widget Assistente IA (Gerente) -->
+  <div id="aiBox" class="ai-box">
+    <div class="ai-box-header">
+      <div>
+        <strong>Assistente de Gestão · IA</strong>
+        <small id="aiOriginLabel" data-backend-label>(Backend em Java)</small>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline" onclick="toggleAiChat()">✕</button>
+    </div>
+    <div id="aiMessages" class="ai-messages">
+      <div class="ai-msg bot">Olá, Gerente! Pergunte sobre o estoque, valor em pátio, equipe ativa ou clientes.</div>
+    </div>
+    <form class="ai-form" onsubmit="enviarPerguntaAiSimples(event)">
+      <input type="text" id="aiInput" placeholder="Pergunte à IA do Gerente..." required />
+      <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+    </form>
+  </div>
+
+  <button type="button" class="ai-fab" onclick="toggleAiChat()">Assistente IA</button>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    iniciarPainelGerente();
+  </script>
+</body>
+</html>

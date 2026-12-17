@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel do Vendedor | Horizonte Veículos (Backend em PHP)</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Barra Superior -->
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <div class="brand-logo">H</div>
+      <div>
+        <span class="brand-name">Horizonte Veículos <span data-backend-label>(Backend em PHP)</span></span>
+        <span class="brand-sub">Portal Interno · Olá, <span id="usuarioLogadoNome">Vendedor</span></span>
+      </div>
+    </a>
+    <div class="topbar-right">
+      <span id="apiStatusPill" class="api-status-pill">Conectando...</span>
+      <span class="role-badge">Perfil: Vendedor</span>
+      <a href="index.html" class="btn btn-outline btn-sm">Vitrine</a>
+      <button type="button" class="btn btn-outline btn-sm" onclick="sairSistema()">Sair</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Painel do Vendedor <span data-backend-label>(Backend em PHP)</span></h1>
+      <p>Consulta rápida do estoque em tempo real, reserva de 48h e histórico de atendimentos dos clientes.</p>
+    </div>
+
+    <div id="feedbackBanner" class="feedback-banner"></div>
+
+    <!-- Resumo -->
+    <section class="stats-grid cols-2">
+      <div class="stat-card">
+        <div class="stat-label">Veículos no Estoque</div>
+        <div class="stat-value" id="totalVeiculos">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Clientes Cadastrados</div>
+        <div class="stat-value" id="totalClientes">0</div>
+      </div>
+    </section>
+
+    <!-- Tabela de Estoque -->
+    <section class="card">
+      <div class="card-title">
+        <h2>Estoque de Veículos</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Veículo</th>
+              <th>Categoria</th>
+              <th>Ano</th>
+              <th>Potência / KM</th>
+              <th>Valor</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaVeiculos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Cadastro rápido de cliente -->
+    <section class="card">
+      <div class="card-title">
+        <h2>Cadastrar Cliente</h2>
+      </div>
+      <form id="formCliente">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="cNome">Nome Completo</label>
+            <input type="text" id="cNome" placeholder="Ex: Maria Clara" required />
+          </div>
+          <div class="form-group">
+            <label for="cNumero">Telefone com DDD</label>
+            <input type="text" id="cNumero" placeholder="(91) 99999-0000" required />
+          </div>
+          <div class="form-group">
+            <label for="cCpf">CPF</label>
+            <input type="text" id="cCpf" placeholder="000.000.000-00" />
+          </div>
+          <div class="form-group">
+            <label for="cEmail">E-mail</label>
+            <input type="email" id="cEmail" placeholder="cliente@email.com" />
+          </div>
+          <div class="form-group">
+            <label for="cSituacao">Situação</label>
+            <select id="cSituacao">
+              <option value="cliente_novo">Novo</option>
+              <option value="cliente_reserva">Em Reserva</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cNota">Nota Inicial</label>
+            <input type="text" id="cNota" placeholder="Ex: Interesse em Civic" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">+ Adicionar Cliente</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Tabela de Clientes -->
+    <section class="card">
+      <div class="card-title">
+        <h2>Clientes Cadastrados</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Telefone</th>
+              <th>CPF</th>
+              <th>Situação</th>
+              <th>Atendimento</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaClientes"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Detalhes do Veículo (sem chassi) -->
+  <div id="modalVeiculo" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Ficha do Veículo</h3>
+        <button class="btn btn-sm btn-outline" onclick="fecharModal('modalVeiculo')">Fechar</button>
+      </div>
+      <div id="modalVeiculoBody" class="detail-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Reserva 48h -->
+  <div id="modalReserva" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Reservar Veículo (48h)</h3>
+        <button class="btn btn-sm btn-outline" onclick="fecharModal('modalReserva')">Fechar</button>
+      </div>
+      <div class="form-group">
+        <label for="reservaClienteSelect">Selecione o cliente</label>
+        <select id="reservaClienteSelect"></select>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-amber" onclick="confirmarReserva48h()">Confirmar Reserva 48h</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Histórico de Atendimento -->
+  <div id="modalAtendimento" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalAtendimentoTitulo">Histórico de Atendimento</h3>
+        <button class="btn btn-sm btn-outline" onclick="fecharModal('modalAtendimento')">Fechar</button>
+      </div>
+      <div id="modalAtendimentoBody"></div>
+      <form onsubmit="salvarNovoAtendimento(event)" style="margin-top:12px;display:flex;gap:8px;">
+        <input type="text" id="novaNotaAtendimento" placeholder="Nova anotação de atendimento..." style="flex:1;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;" required />
+        <button type="submit" class="btn btn-primary btn-sm">Registrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Widget Assistente IA (Vendedor) -->
+  <div id="aiBox" class="ai-box">
+    <div class="ai-box-header">
+      <div>
+        <strong>Assistente de Pátio · IA</strong>
+        <small id="aiOriginLabel" data-backend-label>(Backend em PHP)</small>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline" onclick="toggleAiChat()">✕</button>
+    </div>
+    <div id="aiMessages" class="ai-messages">
+      <div class="ai-msg bot">Olá! Pergunte sobre modelos disponíveis, preços ou documentação estimada.</div>
+    </div>
+    <form class="ai-form" onsubmit="enviarPerguntaAiSimples(event)">
+      <input type="text" id="aiInput" placeholder="Pergunte ao Assistente de Pátio..." required />
+      <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+    </form>
+  </div>
+
+  <button type="button" class="ai-fab" onclick="toggleAiChat()">Assistente IA</button>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    iniciarPainelVendedor();
+  </script>
+</body>
+</html>

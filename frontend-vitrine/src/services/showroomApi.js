@@ -182,9 +182,46 @@ function normalizarVeiculo(v) {
   }
 }
 
+function resolverApiBaseUrl() {
+  if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search)
+    const apiParam = params.get('api')
+    if (apiParam) {
+      const limpa = apiParam.trim().replace(/\/$/, '')
+      if (limpa === 'reset') {
+        sessionStorage.removeItem('horizon_vitrine_api')
+      } else {
+        sessionStorage.setItem('horizon_vitrine_api', limpa)
+        return limpa
+      }
+    }
+    const salva = sessionStorage.getItem('horizon_vitrine_api')
+    if (salva) return salva
+  }
+
+  const envUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '')
+  if (envUrl) return envUrl
+
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname
+    const port = window.location.port
+    // Em dev (Vite :5174) ou hospedado no Vercel (Serverless /api/*), usa rota relativa
+    if (port === '5174' || host.endsWith('.vercel.app')) {
+      return ''
+    }
+  }
+
+  // No Netlify Drop (arquivos estáticos), conecta direto no Backend Java local (porta 8085)
+  return 'http://localhost:8085'
+}
+
+export function apiEndpoint(path) {
+  return `${resolverApiBaseUrl()}${path}`
+}
+
 export async function carregarEstoquePublico() {
   try {
-    const res = await fetch('/api/public/veiculos', {
+    const res = await fetch(apiEndpoint('/api/public/veiculos'), {
       headers: { Accept: 'application/json' },
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -203,7 +240,7 @@ export async function carregarEstoquePublico() {
 }
 
 export async function enviarPerguntaIa(mensagem) {
-  const res = await fetch('/api/ai/chat', {
+  const res = await fetch(apiEndpoint('/api/ai/chat'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ mensagem }),

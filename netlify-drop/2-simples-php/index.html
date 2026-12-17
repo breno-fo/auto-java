@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horizonte Veículos (Backend em PHP)</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="css/landing.css" />
+</head>
+<body>
+
+  <!-- Barra Superior -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#" class="brand">
+        <span class="brand-badge">H</span>
+        <span>Horizonte Veículos <strong data-backend-label>(Backend em PHP)</strong></span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#" class="active">Início</a>
+        <a href="#estoque">Estoque</a>
+        <a href="#sobre">Sobre a loja</a>
+        <a href="login.html" class="btn-portal">Portal Interno</a>
+        <a href="#sobre" class="btn-contato">Contato</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-tag">— HORIZONTE VEÍCULOS <span data-backend-label>(Backend em PHP)</span></div>
+        <h1>Seu próximo carro começa aqui.</h1>
+        <p>Compare preços, potência e versões dos veículos reais da Horizonte Veículos diretamente do banco de dados.</p>
+        <div class="hero-actions">
+          <a href="#estoque" class="btn-primary">Ver estoque ↓</a>
+          <button type="button" class="btn-secondary" onclick="toggleAiChat()">Consultar IA</button>
+        </div>
+      </div>
+
+      <div>
+        <img src="img/hero-suv.png" alt="SUV Horizonte Veículos" class="hero-img" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Estoque -->
+  <section id="estoque" class="estoque">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">NOSSO ESTOQUE</div>
+          <h2>Veículos disponíveis</h2>
+          <p>Modelos carregados em tempo real da API (<span data-backend-api>Backend em PHP</span>).</p>
+        </div>
+        <div class="status-pills">
+          <span id="livePill" class="live-pill">Conectando...</span>
+          <span id="countPill" class="count-pill">0 veículos</span>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-tabs">
+          <button type="button" class="filter-btn active" onclick="filtrarVitrine('todos', this)">Todos</button>
+          <button type="button" class="filter-btn" onclick="filtrarVitrine('carro', this)">Carros</button>
+          <button type="button" class="filter-btn" onclick="filtrarVitrine('moto', this)">Motos</button>
+          <button type="button" class="filter-btn" onclick="filtrarVitrine('utilitario', this)">Utilitários</button>
+        </div>
+        <input type="text" id="buscaVitrine" class="search-input" placeholder="Buscar marca, modelo ou ano..." />
+      </div>
+
+      <div id="vitrineGrid" class="cards-grid"></div>
+    </div>
+  </section>
+
+  <!-- Sobre a Loja -->
+  <section id="sobre" class="sobre">
+    <div class="container sobre-grid">
+      <div>
+        <div class="section-tag">SOBRE A LOJA</div>
+        <h2>Conheça a Horizonte Veículos</h2>
+        <p>Concessionária de carros, motos e utilitários com foco em transparência e procedência. Explore o estoque ao vivo e acesse o Portal Interno para testar cadastros de gerente e vendedor.</p>
+      </div>
+
+      <div class="contato-card">
+        <h3>Contato</h3>
+        <a href="tel:+5591999998888">(91) 99999-8888</a>
+        <a href="login.html">Acessar Portal Gerente / Vendedor →</a>
+        <small>Seg. a sáb., das 8h às 18h</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <strong>Horizonte Veículos <span data-backend-label>(Backend em PHP)</span></strong>
+      <span class="muted">Vitrine Simples HTML/CSS · Conectada ao banco de dados real</span>
+    </div>
+  </footer>
+
+  <!-- Widget Consultor IA -->
+  <div id="aiBox" class="ai-box">
+    <div class="ai-box-header">
+      <div>
+        <strong>Consultor IA</strong>
+        <small id="aiOriginLabel" data-backend-label>(Backend em PHP)</small>
+      </div>
+      <button type="button" class="ai-close" onclick="toggleAiChat()">✕</button>
+    </div>
+    <div id="aiMessages" class="ai-messages">
+      <div class="ai-msg bot">Olá! Pergunte sobre nossos veículos 0 km, seminovos, motos ou menor preço.</div>
+    </div>
+    <form class="ai-form" onsubmit="enviarPerguntaAiSimples(event)">
+      <input type="text" id="aiInput" placeholder="Pergunte sobre o estoque..." required />
+      <button type="submit" class="btn-primary" style="padding:8px 14px">Enviar</button>
+    </form>
+  </div>
+
+  <button type="button" class="ai-fab" onclick="toggleAiChat()">Consultor IA</button>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    iniciarVitrine();
+  </script>
+</body>
+</html>
