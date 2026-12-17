@@ -2,6 +2,7 @@ package autojava.service;
 
 import autojava.model.Funcionario;
 import autojava.model.Veiculo;
+import autojava.util.EnvConfig;
 import autojava.util.JsonUtil;
 
 import java.net.URI;
@@ -10,8 +11,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -209,31 +208,7 @@ public final class GeminiService {
     }
 
     private static String lerConfig(String chave) {
-        String env = System.getenv(chave);
-        if (env != null && !env.isBlank()) {
-            return env.trim();
-        }
-        for (String caminho : List.of(".env", "backend-php/.env", "../.env")) {
-            try {
-                Path p = Path.of(caminho);
-                if (!Files.exists(p)) continue;
-                for (String linha : Files.readAllLines(p, StandardCharsets.UTF_8)) {
-                    String t = linha.trim();
-                    if (t.isEmpty() || t.startsWith("#")) continue;
-                    int eq = t.indexOf('=');
-                    if (eq > 0 && t.substring(0, eq).trim().equals(chave)) {
-                        String val = t.substring(eq + 1).trim();
-                        if ((val.startsWith("\"") && val.endsWith("\"")) || (val.startsWith("'") && val.endsWith("'"))) {
-                            val = val.substring(1, val.length() - 1);
-                        }
-                        if (!val.isBlank()) return val;
-                    }
-                }
-            } catch (Exception ignored) {
-                // Ignora erro de leitura de .env opcional
-            }
-        }
-        return null;
+        return EnvConfig.get(chave);
     }
 
     private static String respostaFallbackLocal(String pergunta, String perfil, List<Veiculo> veiculos) {

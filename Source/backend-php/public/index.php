@@ -4,9 +4,11 @@ declare(strict_types=1);
 // Carrega o Autoloader PSR-4 para que qualquer classe em src/ seja encontrada automaticamente
 require_once __DIR__ . '/../src/Autoloader.php';
 
-// Carrega variáveis locais do arquivo .env (ignorado pelo Git) se existir
-$envFile = __DIR__ . '/../.env';
-if (is_file($envFile)) {
+// Carrega variáveis locais dos arquivos .env (ignorados pelo Git) se existirem
+foreach ([__DIR__ . '/../.env', __DIR__ . '/../../.env'] as $envFile) {
+    if (!is_file($envFile)) {
+        continue;
+    }
     foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
         $line = trim($line);
         if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
@@ -15,7 +17,7 @@ if (is_file($envFile)) {
         [$k, $v] = explode('=', $line, 2);
         $k = trim($k);
         $v = trim($v, " \t\n\r\0\x0B\"'");
-        if ($k !== '' && getenv($k) === false) {
+        if ($k !== '' && $v !== '' && (getenv($k) === false || getenv($k) === '')) {
             putenv("{$k}={$v}");
         }
     }
@@ -38,11 +40,20 @@ use AutoJava\Service\GeminiService;
  */
 
 // --- 1. CONFIGURAÇÃO DE CORS E TIPO DE RESPOSTA ---
-// Libera acesso apenas para a origem do Frontend Vue (padrão http://localhost:5173)
-$allowedOrigin = getenv('AUTOJAVA_ALLOWED_ORIGIN') ?: 'http://localhost:5173';
-header("Access-Control-Allow-Origin: {$allowedOrigin}");
+$allowedOriginConfig = trim((string) (getenv('AUTOJAVA_ALLOWED_ORIGIN') ?: '*'));
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$corsOrigin = '*';
+if ($allowedOriginConfig !== '' && $allowedOriginConfig !== '*') {
+    $origins = array_map('trim', explode(',', $allowedOriginConfig));
+    $corsOrigin = ($requestOrigin !== '' && in_array($requestOrigin, $origins, true))
+        ? $requestOrigin
+        : $origins[0];
+}
+header("Access-Control-Allow-Origin: {$corsOrigin}");
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
+header('Access-Control-Allow-Private-Network: true');
+header('Vary: Origin');
 header('Content-Type: application/json; charset=UTF-8');
 
 // Navegadores enviam uma requisição prévia "OPTIONS" (CORS Preflight) antes de POST/PUT/DELETE

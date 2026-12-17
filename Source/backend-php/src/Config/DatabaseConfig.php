@@ -27,8 +27,21 @@ final class DatabaseConfig
         $db   = getenv('AUTOJAVA_DB_NAME') ?: 'conserc_db';
         $user = getenv('AUTOJAVA_DB_USER') ?: 'root';
 
+        // Compatibilidade com AUTOJAVA_DB_URL (formato jdbc:mysql://host:port/db) compartilhado com Java
+        $jdbcUrl = getenv('AUTOJAVA_DB_URL');
+        if ($jdbcUrl !== false && preg_match('#mysql://([^:/]+)(?::(\d+))?/([^?]+)#i', $jdbcUrl, $m)) {
+            $host = $m[1];
+            if (!empty($m[2])) {
+                $port = $m[2];
+            }
+            $db = $m[3];
+        }
+
         // getenv() retorna false quando a variável não existe; se existir vazia (""), respeitamos
         $pass = getenv('AUTOJAVA_DB_PASSWORD');
+        if ($pass === false) {
+            $pass = getenv('AUTOJAVA_DB_PASS');
+        }
         $pass = ($pass === false) ? '' : $pass;
 
         // DSN = Data Source Name (string de conexão com charset utf8mb4 para acentos e emojis)

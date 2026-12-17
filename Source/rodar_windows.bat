@@ -26,9 +26,8 @@ if errorlevel 1 (
 )
 
 if "%AUTOJAVA_PORT%"=="" set "AUTOJAVA_PORT=8085"
-if "%AUTOJAVA_DB_URL%"=="" set "AUTOJAVA_DB_URL=jdbc:mysql://localhost:3306/conserc_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo"
-if "%AUTOJAVA_DB_USER%"=="" set "AUTOJAVA_DB_USER=root"
+if "%AUTOJAVA_ALLOWED_ORIGIN%"=="" set "AUTOJAVA_ALLOWED_ORIGIN=*"
 
-echo [2/2] Subindo ApiServer em http://localhost:%AUTOJAVA_PORT% ...
+echo [2/2] Subindo ApiServer (Java) em http://localhost:%AUTOJAVA_PORT% ...
 "%JAVA_BIN%" -cp "backend\out;lib\mysql-connector-j-9.1.0.jar" autojava.ApiServer
 pause

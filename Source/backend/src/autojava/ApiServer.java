@@ -8,6 +8,7 @@ import autojava.security.TokenService.TokenPayload;
 import autojava.service.GeminiService;
 import autojava.service.GeminiService.AiResult;
 import autojava.service.GeminiService.ManagerialSummary;
+import autojava.util.EnvConfig;
 import autojava.util.JsonUtil;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -30,10 +31,9 @@ import java.util.Map;
  */
 public class ApiServer {
     private static final int PORT = Integer.parseInt(
-            System.getenv().getOrDefault("AUTOJAVA_PORT", "8080")
+            EnvConfig.get("AUTOJAVA_PORT", "8085")
     );
-    private static final String ALLOWED_ORIGIN = System.getenv()
-            .getOrDefault("AUTOJAVA_ALLOWED_ORIGIN", "http://localhost:5173");
+    private static final String ALLOWED_ORIGIN = EnvConfig.get("AUTOJAVA_ALLOWED_ORIGIN", "*");
 
     private static final AutoJavaDao dao = new AutoJavaDao();
 
@@ -570,10 +570,27 @@ public class ApiServer {
         );
     }
 
+    private static String resolverCorsOrigin(HttpExchange ex) {
+        if ("*".equals(ALLOWED_ORIGIN) || ALLOWED_ORIGIN.isBlank()) {
+            return "*";
+        }
+        String reqOrigin = ex.getRequestHeaders().getFirst("Origin");
+        if (reqOrigin != null && !reqOrigin.isBlank()) {
+            for (String allowed : ALLOWED_ORIGIN.split(",")) {
+                if (reqOrigin.equalsIgnoreCase(allowed.trim())) {
+                    return reqOrigin;
+                }
+            }
+        }
+        return ALLOWED_ORIGIN.split(",")[0].trim();
+    }
+
     private static boolean handleCorsPreflight(HttpExchange ex) throws IOException {
-        ex.getResponseHeaders().set("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+        ex.getResponseHeaders().set("Access-Control-Allow-Origin", resolverCorsOrigin(ex));
         ex.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
         ex.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        ex.getResponseHeaders().set("Access-Control-Allow-Private-Network", "true");
+        ex.getResponseHeaders().set("Vary", "Origin");
         if ("OPTIONS".equalsIgnoreCase(ex.getRequestMethod())) {
             ex.sendResponseHeaders(204, -1);
             ex.close();
